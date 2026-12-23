@@ -4,6 +4,9 @@ extends Node2D
 ## A character's cutout rig: one node per body part, parented joint to joint,
 ## so rotating a part carries everything attached to it.
 ## Built from a rig.json and the part SVGs (or PNGs) next to it. Shapes and hits never use it.
+## A rig.json may also have "limbs" (one picture bent along two parts and the hand or foot
+## below them), "extras" (pictures riding on a part, on a spring if they have one), "cloth"
+## (tails that trail the body), "variants" (other pictures of a part) and a "draw_order".
 
 ## Every part in draw order (back to front) with its parent; "" is the rig root at the feet.
 const PARTS := [
@@ -37,6 +40,8 @@ const AIM_HEAD_SHARE := 0.42
 const CROUCH_LEAN := 0.28
 ## How far ahead of the fist the back hand holds an aimed item, art px.
 const BACK_HAND_LEAD := 6.0
+## The body moving further than this (world px) in one frame was placed, not moving.
+const TELEPORT := 48.0
 
 ## Part name -> the node it rotates around its joint.
 var joints := {}
@@ -48,6 +53,21 @@ var feet := Vector2.ZERO
 ## On the front fist, turned along the forearm and at world scale, so a held item's art
 ## follows the hand. Visual only: hits and projectiles never use it.
 var hand_anchor: Node2D
+## Extra pictures by name (hair, face, collar), and the bent limbs and cloth.
+var extras := {}
+var limbs := {}
+var cloth := {}
+
+var _springs: Array[RigSpring] = []
+## Part or extra name -> its Sprite2D, its textures by variant name, and the variant shown.
+var _sprites := {}
+var _variants := {}
+var _shown := {}
+var _limb_joints := {}
+var _cloth_parents := {}
+var _draw_order: Array = []
+var _aiming := false
+var _body_at := Vector2.INF
 
 
 ## Reads `rig_path` and builds the parts, drawn at 1/`pixels_per_unit` scale with the
@@ -61,6 +81,12 @@ func build(rig_path: String, pixels_per_unit: float) -> bool:
 	var rig_pivots: Dictionary = rig.pivots
 	var dir := rig_path.get_base_dir()
 	var textures := {}
+	# Parts a bent limb draws have no picture of their own.
+	var bent := {}
+	for limb: Dictionary in rig.get("limbs", {}).values():
+		bent[limb.joints[0]] = true
+		bent[limb.joints[1]] = true
+	_draw_order = rig.get("draw_order", []) if rig.has("limbs") else PARTS.map(func(entry: Array) -> String: return entry[0])
 	for entry in PARTS:
 		var part: String = entry[0]
 		if not rig_pivots.has(part):
@@ -68,14 +94,10 @@ func build(rig_path: String, pixels_per_unit: float) -> bool:
 				continue
 			push_error("%s: no pivot for %s" % [rig_path, part])
 			return false
-		var file := "%s/%s.svg" % [dir, part]
-		if not ResourceLoader.exists(file):
-			file = "%s/%s.png" % [dir, part]
-		var texture := load(file) as Texture2D if ResourceLoader.exists(file) else null
-		if texture == null:
+		textures[part] = null if bent.has(part) else _picture(dir, part)
+		if textures[part] == null and not bent.has(part):
 			push_error("%s: missing part %s.svg" % [rig_path, part])
 			return false
-		textures[part] = texture
 	feet = _vec(rig.feet)
 	scale = Vector2.ONE / pixels_per_unit
 	
@@ -91,19 +113,16 @@ func build(rig_path: String, pixels_per_unit: float) -> bool:
 			joint.name = part
 			joint.position = pivot - (feet if parent_name == "" else _vec(rig_pivots[parent_name]))
 			(self if parent_name == "" else joints[parent_name]).add_child(joint)
-			var art := Sprite2D.new()
-			art.texture = textures[part]
-			art.centered = false
-			art.offset = -pivot
-			# Below zero, so held items and effects on the fighter draw over the body.
-			art.z_index = z - PARTS.size()
-			joint.add_child(art)
+			if textures[part]:
+				_add_sprite(joint, part, textures[part], pivot)
 			joints[part] = joint
 
 	for key: String in rig.get("points", {}):
 		points[key] = _vec(rig.points[key])
 	for part: String in textures:
 		pivots[part] = _vec(rig_pivots[part])
+	if not _build_additions(rig, dir):
+		return false
 
 	# Setup hand anchor on the front hand/fist
 	if points.has("hand_front"):
@@ -122,11 +141,143 @@ func build(rig_path: String, pixels_per_unit: float) -> bool:
 	return true
 
 
+## The pictures that are not jointed parts. Returns false when one is missing.
+func _build_additions(rig: Dictionary, dir: String) -> bool:
+	var additions: Dictionary = rig.get("extras", {}).merged(rig.get("limbs", {})).merged(rig.get("cloth", {}))
+	var pictures := {}
+	for name_of: String in additions:
+		pictures[name_of] = _picture(dir, name_of)
+		if pictures[name_of] == null:
+			push_error("%s: missing picture %s.svg" % [dir, name_of])
+			return false
+	for extra: String in rig.get("extras", {}):
+		var data: Dictionary = rig.extras[extra]
+		var parent_pivot: Vector2 = pivots[data.parent]
+		var pivot := _vec(data.pivot) if data.has("pivot") else parent_pivot
+		var holder := Node2D.new()
+		holder.name = extra
+		holder.position = pivot - parent_pivot
+		joints[data.parent].add_child(holder)
+		_add_sprite(holder, extra, pictures[extra], pivot)
+		extras[extra] = holder
+		if data.has("spring"):
+			_springs.append(RigSpring.new(holder, data.spring))
+	for limb: String in rig.get("limbs", {}):
+		var strip := BentStrip.new(pictures[limb], _vec(rig.limbs[limb].root))
+		_add_strip(strip, limb)
+		limbs[limb] = strip
+		_limb_joints[limb] = rig.limbs[limb].joints
+	for tail: String in rig.get("cloth", {}):
+		var data: Dictionary = rig.cloth[tail]
+		var strip := ClothTail.new(pictures[tail], _vec(data.root), data.length)
+		_add_strip(strip, tail)
+		cloth[tail] = strip
+		var pin := Node2D.new()
+		pin.name = tail + "_pin"
+		pin.position = _vec(data.pivot) - pivots[data.parent]
+		joints[data.parent].add_child(pin)
+		_cloth_parents[tail] = pin
+	for part: String in rig.get("variants", {}):
+		_variants[part] = {"": _sprites[part].texture}
+		for variant: String in rig.variants[part]:
+			_variants[part][variant] = _picture(dir, "%s_%s" % [part, variant])
+			if _variants[part][variant] == null:
+				push_error("%s: missing picture %s_%s.svg" % [dir, part, variant])
+				return false
+	return true
+
+
+func _picture(dir: String, picture: String) -> Texture2D:
+	for extension: String in ["svg", "png"]:
+		var file := "%s/%s.%s" % [dir, picture, extension]
+		if ResourceLoader.exists(file):
+			return load(file) as Texture2D
+	return null
+
+
+func _add_sprite(holder: Node2D, part: String, texture: Texture2D, pivot: Vector2) -> void:
+	var art := Sprite2D.new()
+	art.name = "Art"
+	art.texture = texture
+	art.centered = false
+	art.offset = -pivot
+	art.z_index = _layer(part)
+	holder.add_child(art)
+	_sprites[part] = art
+
+
+func _add_strip(strip: BentStrip, strip_name: String) -> void:
+	strip.name = strip_name
+	strip.z_index = _layer(strip_name)
+	add_child(strip)
+
+
+## Below zero, so held items and effects on the fighter draw over the body.
+func _layer(part: String) -> int:
+	return _draw_order.find(part) - _draw_order.size()
+
+
+## How many layers the rig draws on, from -layer_count() to -1.
+func layer_count() -> int:
+	return _draw_order.size()
+
+
+## Shows another picture of a part ("" is its own); a name it does not have shows its own.
+func show_variant(part: String, variant: String) -> void:
+	if not _variants.has(part) or _shown.get(part, "") == variant:
+		return
+	_shown[part] = variant
+	_sprites[part].texture = _variants[part].get(variant, _variants[part][""])
+
+
+## Every part back to its own picture, except the ones in `shown` (part -> variant).
+func show_only(shown: Dictionary) -> void:
+	for part: String in _variants:
+		show_variant(part, shown.get(part, ""))
+
+
+## Bends the limbs through their joints. Call it once the joints are posed.
+func bend_limbs() -> void:
+	var to_rig := global_transform.affine_inverse()
+	for limb: String in limbs:
+		var names: Array = _limb_joints[limb]
+		limbs[limb].bend_limb(
+			to_rig * joints[names[0]].global_position,
+			to_rig * joints[names[1]].global_position,
+			to_rig * joints[names[2]].global_position,
+			(pivots[names[1]] - pivots[names[0]]).length(),
+			(pivots[names[2]] - pivots[names[1]]).length())
+
+
+## Hangs the cloth still from where it is tied now.
+func settle_cloth() -> void:
+	var to_rig := global_transform.affine_inverse()
+	for tail: String in cloth:
+		cloth[tail].settle(to_rig * _cloth_parents[tail].global_position)
+
+
+## Lets hair and cloth follow the body late. `body_at` is the fighter's place in the world,
+## `velocity` its speed (world px/s) and `facing` its side.
+func follow_through(delta: float, body_at: Vector2, velocity: Vector2, facing: int) -> void:
+	var ahead := Vector2(velocity.x * facing, velocity.y)
+	for spring in _springs:
+		spring.follow(delta, ahead)
+	var moved := body_at - _body_at if _body_at != Vector2.INF else Vector2.ZERO
+	_body_at = body_at
+	if moved.length() > TELEPORT:
+		moved = Vector2.ZERO
+	moved = Vector2(moved.x * facing, moved.y) / scale.abs()
+	var to_rig := global_transform.affine_inverse()
+	for tail: String in cloth:
+		cloth[tail].trail(delta, to_rig * _cloth_parents[tail].global_position, moved, 0.0)
+
+
 ## Lays the aim over the current clip: both arms reach for the gun, the front fist on
 ## `fist` (rig space, art px) and the back hand `back_hand_lead` art px from it along the item.
 ## The legs keep playing the clip.
 func apply_aim(aim_angle: float, fist: Vector2, is_crouching := false, back_hand_lead := Vector2(BACK_HAND_LEAD, 0.0)) -> void:
 	var lean := CROUCH_LEAN if is_crouching else 0.0
+	_aiming = true
 	_place_shoulders(true)
 	joints.torso.rotation = aim_angle * AIM_TORSO_SHARE + lean
 	joints.head.rotation = aim_angle * AIM_HEAD_SHARE - lean
@@ -145,9 +296,11 @@ func _place_shoulders(aiming: bool) -> void:
 		joints[part].position = shoulder - pivots.torso
 
 
-## Back to the resting shoulders, for the clips.
+## Back to the resting shoulders, for the clips. Only after an aim: clips move the shoulders too.
 func release_aim() -> void:
-	_place_shoulders(false)
+	if _aiming:
+		_aiming = false
+		_place_shoulders(false)
 
 
 ## Bends one arm so its hand point lands on `target` (rig space, art px), or as near as the
@@ -177,8 +330,17 @@ func _reach(side: String, target: Vector2) -> void:
 ## Resets all joints to their standing rest pose angles.
 func reset_pose() -> void:
 	release_aim()
-	for joint: Node2D in joints.values():
-		joint.rotation = 0.0
+	for part: String in joints:
+		joints[part].rotation = 0.0
+		joints[part].position = rest_position(part)
+
+
+## Where a part's joint sits on its parent when the rig stands at rest.
+func rest_position(part: String) -> Vector2:
+	for entry: Array in PARTS:
+		if entry[0] == part:
+			return pivots[part] - (feet if entry[1] == "" else pivots[entry[1]])
+	return Vector2.ZERO
 
 
 ## Hip to floor in art pixels: animations scale their body offsets by it, so the same

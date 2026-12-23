@@ -30,6 +30,7 @@ func _ready() -> void:
 	var camera := Camera2D.new()
 	camera.zoom = Vector2.ONE * float(args.zoom)
 	camera.position = Vector2(0, -16)
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	add_child(camera)
 	camera.make_current()
 	for i in 3:
@@ -51,7 +52,7 @@ func _pose(character: CharacterData, pose: String, at: Vector2) -> void:
 	if animator == null or rig == null:
 		push_error("preview_rig: %s has no rig" % character.resource_path)
 		return
-	animator.set_physics_process(false)
+	animator.set_process(false)
 	var parts := pose.split(":")
 	var value := float(parts[1]) if parts.size() > 1 else 0.0
 	if parts[0] == "aim":
@@ -66,6 +67,9 @@ func _pose(character: CharacterData, pose: String, at: Vector2) -> void:
 	else:
 		animator.play(parts[0])
 		animator.seek(value, true)
+		rig.show_only(animator.shown_at(parts[0], value))
+	rig.bend_limbs()
+	rig.settle_cloth()
 	var outline := Line2D.new()
 	outline.points = [Vector2(-HITBOX.x / 2, 0), Vector2(-HITBOX.x / 2, -HITBOX.y), Vector2(HITBOX.x / 2, -HITBOX.y), Vector2(HITBOX.x / 2, 0)]
 	outline.closed = true

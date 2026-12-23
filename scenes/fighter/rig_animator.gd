@@ -20,8 +20,15 @@ const MAX_STRETCH := 0.1
 const MAX_SQUASH := 0.08
 ## Below this vertical speed (world px/s) the jump shows its top.
 const APEX_SPEED := 130.0
-## Limbs a clip may stretch along the bone with a key's "stretch".
-const STRETCH_PARTS: Array[String] = ["arm_front_upper", "arm_front_lower", "arm_back_upper", "arm_back_lower", "leg_front_upper", "leg_front_lower"]
+## Limb joints a clip may move: a key's "stretch" lengthens the bone above a joint, its
+## "shift" (reference art px, like "root") slides a shoulder or hip on the body.
+## Joint -> the bone that ends there, "" for a shoulder or hip.
+const MOVING_JOINTS := {
+	"arm_front_upper": "", "arm_front_lower": "arm_front_upper", "hand_front": "arm_front_lower",
+	"arm_back_upper": "", "arm_back_lower": "arm_back_upper", "hand_back": "arm_back_lower",
+	"leg_front_upper": "", "leg_front_lower": "leg_front_upper", "foot_front": "leg_front_lower",
+	"leg_back_upper": "", "leg_back_lower": "leg_back_upper", "foot_back": "leg_back_lower",
+}
 ## Clips drawn to fit a bare-handed attack's whole length.
 const STRIKE_CLIPS: Array[String] = ["jab_1", "jab_2", "jab_3", "hook", "jump_kick"]
 
@@ -33,12 +40,18 @@ var _stride_scale := 1.0
 var _rest_scale := Vector2.ONE
 var _trail: StrikeTrail
 var _reference_speeds := {}
+## Clip name -> [time, part -> variant] entries in time order: hands and faces it shows.
+var _shows := {}
 var _last_state := -1
 ## Seconds left of the roll a dive lands into.
 var _landing_roll := 0.0
 var _current_clip := ""
 var _last_combo_index := -1
 var _last_attack_active := false
+## Where the fighter was on the last two physics ticks: it is drawn between them.
+var _body_from := Vector2.INF
+var _body_to := Vector2.INF
+
 
 func setup(target: Fighter, rig: CharacterRig) -> void:
 	fighter = target
@@ -62,14 +75,43 @@ func setup(target: Fighter, rig: CharacterRig) -> void:
 	add_animation_library("", library)
 
 
-func _physics_process(delta: float) -> void:
-	_choose_clip()
+## Runs after the fighter's own tick, which moves it.
+func _physics_process(_delta: float) -> void:
+	if is_instance_valid(fighter):
+		_body_from = _body_to if _body_to != Vector2.INF else fighter.global_position
+		_body_to = fighter.global_position
+
+
+## Where the fighter is drawn now. Cloth trails this, not the ticks, or it would jerk
+## between them on a fast screen.
+func _drawn_at() -> Vector2:
+	if _body_to == Vector2.INF:
+		return fighter.global_position
+	return _body_from.lerp(_body_to, Engine.get_physics_interpolation_fraction())
+
+
+## Every drawn frame, not every physics tick: the pose moves as smoothly as the screen can show.
+func _process(delta: float) -> void:
+	_choose_clip(delta)
 	advance(delta)
 	if not is_instance_valid(fighter):
 		return
+	_rig.show_only(shown_at(current_animation, current_animation_position) if current_animation else {})
 	_stretch()
-	_extend_trail()
 	fighter.pose_held_items(_rig, fighter.state() == Fighter.State.AIM)
+	_extend_trail()
+	_rig.bend_limbs()
+	_rig.follow_through(delta, _drawn_at(), fighter.velocity, fighter.facing)
+
+
+## The hands and face a clip shows at `time`: part -> variant.
+func shown_at(clip: String, time: float) -> Dictionary:
+	var shown := {}
+	for entry: Array in _shows.get(clip, []):
+		if entry[0] > time:
+			break
+		shown.merge(entry[1], true)
+	return shown
 
 
 ## Stretches the body with its speed in the air and squashes it into the floor on landing.
@@ -94,8 +136,12 @@ func _extend_trail() -> void:
 	elif _current_clip == "jab_2":
 		tip = _rig.joints.hand_back
 		root = _rig.joints.arm_back_upper
-	if tip:
-		_trail.add(tip.global_position, root.global_position)
+	# A fist still behind the body is winding up: wind there would hang loose at the back.
+	if tip and (tip.global_position.x - fighter.global_position.x) * fighter.facing > 0.0:
+		var from := root.global_position
+		if (from.x - fighter.global_position.x) * fighter.facing < 0.0:
+			from.x = fighter.global_position.x
+		_trail.add(tip.global_position, from)
 
 
 ## An item is aimed standing still, so the legs under it idle or crouch.
@@ -105,7 +151,7 @@ func _state_of_legs(state: Fighter.State) -> Fighter.State:
 	return Fighter.State.CROUCH if fighter.is_crouching() else Fighter.State.IDLE
 
 
-func _choose_clip() -> void:
+func _choose_clip(delta: float) -> void:
 	if not is_instance_valid(fighter) or _rig == null:
 		return
 	var state := _state_of_legs(fighter.state())
@@ -114,7 +160,7 @@ func _choose_clip() -> void:
 	var speed := 1.0
 	var is_attack := state == Fighter.State.ATTACK
 	# A dive lands into a forward roll; only the picture rolls, the fighter is free to act.
-	_landing_roll = maxf(_landing_roll - get_physics_process_delta_time(), 0.0)
+	_landing_roll = maxf(_landing_roll - delta, 0.0)
 	if _last_state == Fighter.State.DIVE and state in LANDING_ROLL_STATES:
 		_landing_roll = get_animation("roll").length
 	_last_state = state
@@ -250,15 +296,21 @@ func _load_clip(path: String) -> Animation:
 	var angle_tracks := {}
 	for part: String in _rig.joints:
 		angle_tracks[part] = _add_track(clip, part, "rotation")
-	var stretch_tracks := {}
-	for part in STRETCH_PARTS:
-		stretch_tracks[part] = _add_track(clip, part, "scale")
+	var joint_tracks := {}
+	for part: String in MOVING_JOINTS:
+		if _rig.joints.has(part):
+			joint_tracks[part] = _add_track(clip, part, "position")
 	var stretches := {}
-		
+	var shifts := {}
+	var shows: Array = []
+
 	# Strikes snap between far-apart keys, where a cubic curve would overshoot wildly.
 	if data.get("linear", false):
 		for track in clip.get_track_count():
 			clip.track_set_interpolation_type(track, Animation.INTERPOLATION_LINEAR)
+	# Turns go the short way around, also while two clips cross-fade.
+	for track: int in angle_tracks.values():
+		clip.track_set_interpolation_type(track, Animation.INTERPOLATION_LINEAR_ANGLE if data.get("linear", false) else Animation.INTERPOLATION_CUBIC_ANGLE)
 
 	var rest_root: Vector2 = _rig.joints.pelvis.position
 	var root := Vector2.ZERO
@@ -272,9 +324,17 @@ func _load_clip(path: String) -> Animation:
 		for part: String in angle_tracks:
 			angles[part] = float(key.get("angles", {}).get(part, angles.get(part, 0.0)))
 			clip.track_insert_key(angle_tracks[part], t, deg_to_rad(angles[part]))
-		for part: String in stretch_tracks:
-			stretches[part] = float(key.get("stretch", {}).get(part, stretches.get(part, 1.0)))
-			clip.track_insert_key(stretch_tracks[part], t, Vector2(1.0, stretches[part]))
+		stretches.merge(key.get("stretch", {}), true)
+		shifts.merge(key.get("shift", {}), true)
+		for part: String in joint_tracks:
+			var bone: String = MOVING_JOINTS[part]
+			var at := _rig.rest_position(part) * float(stretches.get(bone, 1.0))
+			if shifts.has(part):
+				at += CharacterRig._vec(shifts[part]) * _leg_scale
+			clip.track_insert_key(joint_tracks[part], t, at)
+		if key.has("show"):
+			shows.append([t, key.show])
+	_shows[path.get_file().get_basename()] = shows
 	return clip
 
 

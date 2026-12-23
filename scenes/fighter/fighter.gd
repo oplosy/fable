@@ -303,8 +303,11 @@ func _show_rig(data: CharacterData) -> void:
 		return
 	_visuals.add_child(rig)
 	_visuals.move_child(rig, 0)
+	# The rig is posed every drawn frame; only the body's own movement needs smoothing, and a
+	# turn (scale.x from 1 to -1) must never be drawn halfway.
+	_visuals.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# The rig's parts sit at negative z; this lifts them over the map, held items over them.
-	_visuals.z_index = CharacterRig.PARTS.size()
+	_visuals.z_index = rig.layer_count()
 	_placeholder.visible = false
 	var animator := RigAnimator.new()
 	animator.name = "Animator"
