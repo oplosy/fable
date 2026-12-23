@@ -76,7 +76,8 @@ func _open(limits: Rect2, shots: Array) -> FollowCamera:
 
 
 func _on_shot(camera: FollowCamera, center: Vector2, zoom: float) -> bool:
-	return camera.zoom == Vector2.ONE * zoom and camera.get_screen_center_position() == center
+	# Drawing between physics ticks leaves a rounding error far below a screen pixel.
+	return camera.zoom == Vector2.ONE * zoom and camera.get_screen_center_position().distance_to(center) < 0.001
 
 
 func _view(camera: FollowCamera) -> Rect2:

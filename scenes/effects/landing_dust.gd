@@ -25,6 +25,7 @@ static func spawn(parent: Node, point: Vector2, fall_speed: float) -> LandingDus
 	dust.size = clampf(fall_speed / FULL_FALL_SPEED, 0.5, 1.0)
 	parent.add_child(dust)
 	dust.global_position = point
+	dust.reset_physics_interpolation()
 	return dust
 
 

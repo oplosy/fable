@@ -25,6 +25,7 @@ func _ready() -> void:
 	var floor_hit := get_world_2d().direct_space_state.intersect_ray(query)
 	if not floor_hit.is_empty():
 		global_position = floor_hit.position
+		reset_physics_interpolation()
 	queue_redraw()
 
 

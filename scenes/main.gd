@@ -97,6 +97,7 @@ func _spawn_fighter(data: CharacterData, controller: FighterController, spawn_in
 	# Spawned into the arena so anything the fighter creates (projectiles) lives with the map.
 	arena.add_child(spawned)
 	spawned.global_position = arena.get_node("SpawnPoints").get_child(spawn_index).global_position
+	spawned.reset_physics_interpolation()
 	return spawned
 
 

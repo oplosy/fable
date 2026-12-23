@@ -154,8 +154,12 @@ p2_slot_4={
 2d_physics/layer_3="projectiles"
 2d_physics/layer_4="pickups"
 
+[physics]
+
+common/physics_interpolation=true
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=1
-2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_transforms_to_pixel=false
 environment/defaults/default_clear_color=Color(0.2, 0.31, 0.47, 1)

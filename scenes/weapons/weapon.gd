@@ -60,4 +60,5 @@ func try_fire(direction: Vector2, world: Node, shooter: Node2D, spread_scale := 
 		projectile.breech = hand
 		world.add_child(projectile)
 		projectile.global_position = muzzle
+		projectile.reset_physics_interpolation()
 	return true

@@ -26,6 +26,7 @@ static func spawn(parent: Node, point: Vector2, hit_direction: float, heavy: boo
 	spark.size = 1.6 if heavy else 1.0
 	parent.add_child(spark)
 	spark.global_position = point
+	spark.reset_physics_interpolation()
 	return spark
 
 

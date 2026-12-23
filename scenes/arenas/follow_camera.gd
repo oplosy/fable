@@ -37,6 +37,11 @@ var _shots: Array[Rect2] = []
 var _placed := false
 
 
+func _init() -> void:
+	# It moves in physics ticks and is drawn smoothly between them, like the fighters.
+	process_callback = CAMERA2D_PROCESS_PHYSICS
+
+
 func _ready() -> void:
 	var view := get_viewport_rect().size
 	var arena := get_parent() as Arena
@@ -70,6 +75,7 @@ func _physics_process(delta: float) -> void:
 		_placed = true
 		global_position = target
 		zoom = Vector2.ONE * target_zoom
+		reset_physics_interpolation()
 		return
 	var speed := zoom_out_speed if target_zoom < zoom.x else zoom_in_speed
 	# Zoom is a scale, so it eases in log space: every step changes the view by the

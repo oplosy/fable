@@ -19,9 +19,12 @@ func _init() -> void:
 ## Shows the square where the aim from `hand` along `direction` first meets what a bullet
 ## would hit (but `shooter`) within `reach` px, or hides it.
 func point(shown: bool, hand: Vector2, direction: Vector2, shooter: RID, reach := 0.0) -> void:
+	var appeared := shown and not visible
 	visible = shown
 	if shown:
 		global_position = aimed_at(get_world_2d().direct_space_state, hand, direction, shooter, reach)
+	if appeared:
+		reset_physics_interpolation()
 
 
 ## The first point a bullet could hit on the aim, or the end of its reach.
