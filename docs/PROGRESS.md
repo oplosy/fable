@@ -15,7 +15,7 @@ The game is built in these steps, one at a time:
 
 ## Status (session 14)
 
-The user rejected Bruno's look and the clips again and picked a rebuilt rig with bending limbs (GAME_DESIGN, Visual Direction). `tools/bruno_concept.py` draws the new standing Bruno; nothing in the game has changed yet. Next: the user judges the drawing; then the implementation plan for the rig and the idle, run and punch combo clips.
+The user rejected Bruno's look and the clips again, picked a rebuilt rig with bending limbs and approved the new standing drawing (GAME_DESIGN, Visual Direction). Built (plan `docs/superpowers/plans/2026-12-23-fluid-vector-character.md`): `tools/draw_bruno.py` on the drawing kit `tools/vector_art.py`; `BentStrip` bends each arm and leg as one picture, `RigSpring` lets the hair lag, `ClothTail` trails the sash; faces and hands swap by clip; `tools/animate.py` bakes idle, aim_idle, walk, run, crouch_idle, crouch_walk and the four punches from poses. Clips now play every drawn frame and physics interpolation smooths the bodies (pixel snapping is off), so motion is smooth on a fast screen. New suites `test_bent_limbs` and `test_strike_clips`; all 36 suites pass. The other clips (jump, fall, land, roll, dive, jump kick, knife, bat, throw, cook, hits, down, getup, climb) are the old ones fitted to the new body and look it. Next: the user judges the motion video; then those clips are redone the same way.
 
 ## Status (session 12)
 
