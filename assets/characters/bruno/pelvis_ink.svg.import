@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctc65b1t6dv6j"
-path="res://.godot/imported/leg_front_upper.svg-367a75043b6441df69ed4bd82dbb10e5.ctex"
+uid="uid://6jo2rdnxlo12"
+path="res://.godot/imported/pelvis_ink.svg-0830936bdf90d9001379f68520e9e3db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/bruno/leg_front_upper.svg"
-dest_files=["res://.godot/imported/leg_front_upper.svg-367a75043b6441df69ed4bd82dbb10e5.ctex"]
+source_file="res://assets/characters/bruno/pelvis_ink.svg"
+dest_files=["res://.godot/imported/pelvis_ink.svg-0830936bdf90d9001379f68520e9e3db.ctex"]
 
 [params]
 

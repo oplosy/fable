@@ -17,7 +17,9 @@ func run() -> void:
 	var parts := fighter.get_node("Visuals/Rig").find_children("*", "Sprite2D", true, false)
 	var lowest := 1000
 	var highest := -1000
-	for part: Sprite2D in parts:
+	parts.append_array(fighter.get_node("Visuals/Rig").limbs.values())
+	parts.append_array(fighter.get_node("Visuals/Rig").cloth.values())
+	for part: CanvasItem in parts:
 		var z := _drawn_z(part)
 		lowest = mini(lowest, z)
 		highest = maxi(highest, z)

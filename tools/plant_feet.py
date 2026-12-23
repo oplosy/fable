@@ -17,10 +17,10 @@ import sys
 from pathlib import Path
 
 CLIPS_DIR = Path("assets/animations")
-# Clips whose feet stand on the floor; airborne, lying and rolling clips are left alone.
+# Hand-keyed clips whose feet stand on the floor; airborne, lying and rolling clips are left
+# alone, and tools/animate.py plants the feet of the clips it makes.
 GROUNDED = [
-    "idle", "aim_idle", "walk", "run", "crouch_idle", "crouch_walk", "land",
-    "jab_1", "jab_2", "jab_3", "hook", "knife_stab", "knife_slash", "bat_swing",
+    "land", "knife_stab", "knife_slash", "bat_swing",
     "bat_homerun", "cook", "throw", "hit_front", "hit_back", "getup",
 ]
 # Clips that tumble along the floor: only the hips move, lifted over the lowest body point.

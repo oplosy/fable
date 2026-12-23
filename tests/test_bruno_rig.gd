@@ -21,22 +21,25 @@ func run() -> void:
 		check(rig.joints.has(part), "the rig has %s" % part)
 	check(not rig.joints.has("scabbard"), "Bruno has no scabbard")
 	var height: float = rig.feet.y - rig.points.head_top.y
-	check(height >= 150.0 and height <= 170.0, "he stands 30 to 34 world px tall (%.0f art px)" % height)
-	for joint: Node2D in rig.joints.values():
-		var texture := (joint.get_child(0) as Sprite2D).texture
-		check(texture.get_image().has_mipmaps(), "%s has mipmaps" % joint.name)
+	check(height >= 260.0 and height <= 300.0, "he stands 32 to 37 world px tall (%.0f art px)" % height)
+	check(rig.limbs.size() == 4, "both arms and legs bend as one shape (%d)" % rig.limbs.size())
+	check(rig.cloth.size() == 2, "the sash has two tails (%d)" % rig.cloth.size())
+	for art: Sprite2D in rig.find_children("*", "Sprite2D", true, false):
+		check(art.texture.get_image().has_mipmaps(), "%s has mipmaps" % art.get_parent().name)
+	for strip: BentStrip in rig.limbs.values() + rig.cloth.values():
+		check(strip.texture.get_image().has_mipmaps(), "%s has mipmaps" % strip.name)
 
 	var shoulder := Vector2(rig.pivots.torso.x, rig.pivots.arm_front_upper.y) - rig.feet
-	var fist: Vector2 = shoulder + Vector2.UP * 26.7
+	var fist: Vector2 = shoulder + Vector2.UP * 80.0
 	rig.apply_aim(-PI / 2.0, fist)
 	check(rig.joints.head.rotation < -0.4, "the head tilts up aiming up (%.2f)" % rig.joints.head.rotation)
 	check(rig.joints.torso.rotation < -0.1, "the torso leans back aiming up (%.2f)" % rig.joints.torso.rotation)
 	check(rig.hand_anchor.global_position.distance_to(rig.to_global(fist)) < 0.5, "the fist reaches a point above")
-	fist = shoulder + Vector2.DOWN * 26.7
+	fist = shoulder + Vector2.DOWN * 80.0
 	rig.apply_aim(PI / 2.0, fist)
 	check(rig.joints.head.rotation > 0.4, "the head tilts down aiming down (%.2f)" % rig.joints.head.rotation)
 	check(rig.hand_anchor.global_position.distance_to(rig.to_global(fist)) < 0.5, "the fist reaches a point below")
-	fist = shoulder + Vector2.RIGHT * 28.3
+	fist = shoulder + Vector2.RIGHT * 82.0
 	rig.apply_aim(0.0, fist)
 	check(rig.hand_anchor.global_position.distance_to(rig.to_global(fist)) < 0.5, "the fist reaches a point ahead (%.1f)" % rig.hand_anchor.global_position.distance_to(rig.to_global(fist)))
 

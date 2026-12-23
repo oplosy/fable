@@ -74,7 +74,7 @@
         "foot_front": -10.0,
         "leg_back_upper": -16,
         "leg_back_lower": 14,
-        "foot_back": -14.5,
+        "foot_back": -18.0,
         "scabbard": 22,
         "coat_tail": 35,
         "coat_back": 30
@@ -98,7 +98,8 @@
         "hand_back": 0,
         "scabbard": 12,
         "coat_tail": 15,
-        "coat_back": 12
+        "coat_back": 12,
+        "foot_back": -10.0
       }
     },
     {

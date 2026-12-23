@@ -2,167 +2,64 @@
   "name": "hook",
   "loop": false,
   "length": 0.56,
+  "linear": true,
   "keys": [
-    {
-      "t": 0.0,
-      "root": [
-        0,
-        0
-      ],
-      "angles": {
-        "pelvis": 0,
-        "torso": 0,
-        "head": 0,
-        "arm_front_upper": 0,
-        "arm_front_lower": 0,
-        "hand_front": 0,
-        "arm_back_upper": 0,
-        "arm_back_lower": 0,
-        "hand_back": 0,
-        "scabbard": 0,
-        "coat_tail": 0,
-        "coat_back": 0,
-        "leg_front_upper": -10.4,
-        "leg_front_lower": 25.1,
-        "foot_front": -14.7,
-        "leg_back_upper": -0.4,
-        "leg_back_lower": 1.0,
-        "foot_back": -0.6
-      },
-      "stretch": {
-        "arm_front_upper": 1,
-        "arm_front_lower": 1,
-        "arm_back_upper": 1,
-        "arm_back_lower": 1,
-        "leg_front_upper": 1,
-        "leg_front_lower": 1
-      }
-    },
-    {
-      "t": 0.13,
-      "root": [
-        -10,
-        7.02
-      ],
-      "angles": {
-        "pelvis": -8,
-        "torso": -34,
-        "head": 16,
-        "hand_front": 0,
-        "hand_back": 0,
-        "arm_front_upper": 92,
-        "arm_front_lower": -44,
-        "arm_back_upper": -48,
-        "arm_back_lower": -60,
-        "scabbard": 14,
-        "coat_tail": -26,
-        "coat_back": -22,
-        "leg_front_upper": -39.1,
-        "leg_front_lower": 99.1,
-        "foot_front": -59.9,
-        "leg_back_upper": -50.2,
-        "leg_back_lower": 50.6,
-        "foot_back": 9.5
-      },
-      "stretch": {}
-    },
-    {
-      "t": 0.18,
-      "root": [
-        12,
-        6.67
-      ],
-      "angles": {
-        "pelvis": 10,
-        "torso": 12.6,
-        "head": -24,
-        "hand_front": 0,
-        "hand_back": 0,
-        "arm_front_upper": -96,
-        "arm_front_lower": -22,
-        "arm_back_upper": 64,
-        "arm_back_lower": -50,
-        "scabbard": -18,
-        "coat_tail": 46,
-        "coat_back": 40,
-        "leg_front_upper": 21.9,
-        "leg_front_lower": 25.6,
-        "foot_front": -52.0,
-        "leg_back_upper": -42.8,
-        "leg_back_lower": 68.4,
-        "foot_back": -99.5
-      },
-      "stretch": {
-        "arm_front_upper": 1.45,
-        "arm_front_lower": 1.45
-      }
-    },
-    {
-      "t": 0.26,
-      "root": [
-        16,
-        4
-      ],
-      "angles": {
-        "pelvis": 10,
-        "torso": 14.0,
-        "head": -26,
-        "hand_front": 0,
-        "hand_back": 0,
-        "arm_front_upper": -90,
-        "arm_front_lower": -36,
-        "arm_back_upper": 70,
-        "arm_back_lower": -46,
-        "scabbard": -20,
-        "coat_tail": 56,
-        "coat_back": 50,
-        "leg_front_upper": 22.8,
-        "leg_front_lower": 15.5,
-        "foot_front": -38.3,
-        "leg_back_upper": -30.3,
-        "leg_back_lower": 51.7,
-        "foot_back": -29.9
-      },
-      "stretch": {
-        "arm_front_upper": 1.25,
-        "arm_front_lower": 1.25
-      }
-    },
-    {
-      "t": 0.56,
-      "root": [
-        0,
-        0
-      ],
-      "angles": {
-        "pelvis": 0,
-        "torso": 0,
-        "head": 0,
-        "arm_front_upper": 0,
-        "arm_front_lower": 0,
-        "hand_front": 0,
-        "arm_back_upper": 0,
-        "arm_back_lower": 0,
-        "hand_back": 0,
-        "scabbard": 0,
-        "coat_tail": 0,
-        "coat_back": 0,
-        "leg_front_upper": -10.4,
-        "leg_front_lower": 25.1,
-        "foot_front": -14.7,
-        "leg_back_upper": -0.4,
-        "leg_back_lower": 1.0,
-        "foot_back": -0.6
-      },
-      "stretch": {
-        "arm_front_upper": 1,
-        "arm_front_lower": 1,
-        "arm_back_upper": 1,
-        "arm_back_lower": 1,
-        "leg_front_upper": 1,
-        "leg_front_lower": 1
-      }
-    }
-  ],
-  "linear": true
+    {"t":0.0,"root":[0.0,3.718],"angles":{"pelvis":0.0,"torso":2.0,"head":-1.0,"arm_front_upper":34.91,"arm_front_lower":-134.78,"hand_front":-16.13,"leg_front_upper":23.8,"leg_front_lower":7.82,"foot_front":-31.62,"arm_back_upper":-54.07,"arm_back_lower":-117.57,"hand_back":33.64,"leg_back_upper":-36.72,"leg_back_lower":40.12,"foot_back":-3.41},"shift":{"arm_front_upper":[0.0,0.0],"leg_front_upper":[0.0,0.0],"arm_back_upper":[0.0,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0},"show":{}},
+    {"t":0.01,"root":[-1.521,4.443],"angles":{"pelvis":-1.43,"torso":-1.88,"head":-1.0,"arm_front_upper":17.85,"arm_front_lower":-161.76,"hand_front":73.3,"leg_front_upper":10.56,"leg_front_lower":34.99,"foot_front":-44.12,"arm_back_upper":-45.99,"arm_back_lower":-107.33,"hand_back":23.91,"leg_back_upper":-43.86,"leg_back_lower":50.44,"foot_back":-8.01},"shift":{"arm_front_upper":[-0.813,0.106],"leg_front_upper":[0.0,0.0],"arm_back_upper":[0.813,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.02,"root":[-2.842,5.074],"angles":{"pelvis":-2.68,"torso":-5.26,"head":-1.0,"arm_front_upper":-48.29,"arm_front_lower":-162.25,"hand_front":179.39,"leg_front_upper":4.38,"leg_front_lower":47.2,"foot_front":-48.9,"arm_back_upper":-41.33,"arm_back_lower":-96.53,"hand_back":15.91,"leg_back_upper":-49.19,"leg_back_lower":57.17,"foot_back":-10.65},"shift":{"arm_front_upper":[-1.52,0.198],"leg_front_upper":[0.0,0.0],"arm_back_upper":[1.52,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.03,"root":[-3.974,5.613],"angles":{"pelvis":-3.74,"torso":-8.15,"head":1.22,"arm_front_upper":-59.71,"arm_front_lower":-145.84,"hand_front":208.17,"leg_front_upper":0.03,"leg_front_lower":55.49,"foot_front":-51.77,"arm_back_upper":-39.0,"arm_back_lower":-85.66,"hand_back":9.1,"leg_back_upper":-53.34,"leg_back_lower":61.76,"foot_back":-12.17},"shift":{"arm_front_upper":[-2.125,0.277],"leg_front_upper":[0.0,0.0],"arm_back_upper":[2.125,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.04,"root":[-4.923,6.066],"angles":{"pelvis":-4.63,"torso":-10.58,"head":5.23,"arm_front_upper":-61.73,"arm_front_lower":-133.16,"hand_front":225.86,"leg_front_upper":-3.26,"leg_front_lower":61.53,"foot_front":-53.63,"arm_back_upper":-38.3,"arm_back_lower":-75.0,"hand_back":3.11,"leg_back_upper":-56.58,"leg_back_lower":64.94,"foot_back":-12.99},"shift":{"arm_front_upper":[-2.633,0.343],"leg_front_upper":[0.0,0.0],"arm_back_upper":[2.633,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.05,"root":[-5.701,6.436],"angles":{"pelvis":-5.37,"torso":-12.56,"head":8.69,"arm_front_upper":-61.75,"arm_front_lower":-125.16,"hand_front":241.08,"leg_front_upper":-5.8,"leg_front_lower":66.02,"foot_front":-54.85,"arm_back_upper":-38.72,"arm_back_lower":-64.82,"hand_back":-2.27,"leg_back_upper":-59.1,"leg_back_lower":67.13,"foot_back":-13.4},"shift":{"arm_front_upper":[-3.049,0.398],"leg_front_upper":[0.0,0.0],"arm_back_upper":[3.049,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.06,"root":[-6.316,6.729],"angles":{"pelvis":-5.94,"torso":-14.14,"head":11.62,"arm_front_upper":-61.22,"arm_front_lower":-120.77,"hand_front":254.52,"leg_front_upper":-7.72,"leg_front_lower":69.33,"foot_front":-55.66,"arm_back_upper":-39.89,"arm_back_lower":-55.34,"hand_back":-7.1,"leg_back_upper":-61.01,"leg_back_lower":68.63,"foot_back":-13.56},"shift":{"arm_front_upper":[-3.378,0.441],"leg_front_upper":[0.0,0.0],"arm_back_upper":[3.378,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.07,"root":[-6.781,6.951],"angles":{"pelvis":-6.38,"torso":-15.32,"head":14.06,"arm_front_upper":-60.67,"arm_front_lower":-118.68,"hand_front":265.76,"leg_front_upper":-9.15,"leg_front_lower":71.72,"foot_front":-56.19,"arm_back_upper":-41.47,"arm_back_lower":-46.87,"hand_back":-11.36,"leg_back_upper":-62.41,"leg_back_lower":69.62,"foot_back":-13.59},"shift":{"arm_front_upper":[-3.627,0.473],"leg_front_upper":[0.0,0.0],"arm_back_upper":[3.627,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.08,"root":[-7.108,7.107],"angles":{"pelvis":-6.69,"torso":-16.16,"head":16.02,"arm_front_upper":-60.31,"arm_front_lower":-117.84,"hand_front":274.33,"leg_front_upper":-10.13,"leg_front_lower":73.34,"foot_front":-56.51,"arm_back_upper":-43.13,"arm_back_lower":-39.82,"hand_back":-14.9,"leg_back_upper":-63.36,"leg_back_lower":70.25,"foot_back":-13.58},"shift":{"arm_front_upper":[-3.802,0.496],"leg_front_upper":[0.0,0.0],"arm_back_upper":[3.802,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.09,"root":[-7.312,7.205],"angles":{"pelvis":-6.88,"torso":-16.68,"head":17.54,"arm_front_upper":-60.13,"arm_front_lower":-117.56,"hand_front":279.98,"leg_front_upper":-10.74,"leg_front_lower":74.33,"foot_front":-56.7,"arm_back_upper":-44.53,"arm_back_lower":-34.68,"hand_back":-17.49,"leg_back_upper":-63.95,"leg_back_lower":70.61,"foot_back":-13.55},"shift":{"arm_front_upper":[-3.911,0.51],"leg_front_upper":[0.0,0.0],"arm_back_upper":[3.911,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.1,"root":[-7.413,7.253],"angles":{"pelvis":-6.98,"torso":-16.94,"head":18.66,"arm_front_upper":-60.06,"arm_front_lower":-117.49,"hand_front":282.84,"leg_front_upper":-11.04,"leg_front_lower":74.81,"foot_front":-56.79,"arm_back_upper":-45.36,"arm_back_lower":-31.84,"hand_back":-18.93,"leg_back_upper":-64.24,"leg_back_lower":70.79,"foot_back":-13.53},"shift":{"arm_front_upper":[-3.965,0.517],"leg_front_upper":[0.0,0.0],"arm_back_upper":[3.965,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0},"show":{"face":"strike"}},
+    {"t":0.11,"root":[-7.437,7.264],"angles":{"pelvis":-7.0,"torso":-17.0,"head":19.4,"arm_front_upper":-60.04,"arm_front_lower":-117.48,"hand_front":283.52,"leg_front_upper":-11.11,"leg_front_lower":74.92,"foot_front":-56.81,"arm_back_upper":-45.57,"arm_back_lower":-31.14,"hand_back":-19.28,"leg_back_upper":-64.3,"leg_back_lower":70.82,"foot_back":-13.52},"shift":{"arm_front_upper":[-3.978,0.519],"leg_front_upper":[0.0,0.0],"arm_back_upper":[3.978,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.12,"root":[-6.568,7.295],"angles":{"pelvis":-6.29,"torso":-15.8,"head":19.82,"arm_front_upper":-57.69,"arm_front_lower":-112.75,"hand_front":266.98,"leg_front_upper":-10.58,"leg_front_lower":75.93,"foot_front":-56.93,"arm_back_upper":-37.58,"arm_back_lower":-52.18,"hand_back":-11.08,"leg_back_upper":-64.58,"leg_back_lower":70.52,"foot_back":-13.03},"shift":{"arm_front_upper":[-3.125,0.473],"leg_front_upper":[0.131,0.0],"arm_back_upper":[3.401,0.054],"leg_back_upper":[-0.077,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.13,"root":[-4.804,7.357],"angles":{"pelvis":-4.84,"torso":-13.36,"head":19.99,"arm_front_upper":-56.83,"arm_front_lower":-101.95,"hand_front":236.08,"leg_front_upper":-9.35,"leg_front_lower":77.53,"foot_front":-56.87,"arm_back_upper":-28.6,"arm_back_lower":-79.37,"hand_back":-2.72,"leg_back_upper":-65.1,"leg_back_lower":69.84,"foot_back":-12.01},"shift":{"arm_front_upper":[-1.391,0.379],"leg_front_upper":[0.396,0.0],"arm_back_upper":[2.23,0.163],"leg_back_upper":[-0.233,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.14,"root":[-2.399,7.442],"angles":{"pelvis":-2.88,"torso":-10.04,"head":19.49,"arm_front_upper":-60.71,"arm_front_lower":-86.49,"hand_front":198.29,"leg_front_upper":-7.4,"leg_front_lower":78.8,"foot_front":-56.15,"arm_back_upper":-21.32,"arm_back_lower":-105.94,"hand_back":3.17,"leg_back_upper":-65.72,"leg_back_lower":68.77,"foot_back":-10.56},"shift":{"arm_front_upper":[0.971,0.251],"leg_front_upper":[0.758,0.0],"arm_back_upper":[0.634,0.312],"leg_back_upper":[-0.446,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.15,"root":[0.546,7.546],"angles":{"pelvis":-0.46,"torso":-5.97,"head":17.02,"arm_front_upper":-69.34,"arm_front_lower":-67.07,"hand_front":155.41,"leg_front_upper":-4.75,"leg_front_lower":79.09,"foot_front":-54.27,"arm_back_upper":-15.66,"arm_back_lower":-131.83,"hand_back":6.98,"leg_back_upper":-66.36,"leg_back_lower":67.21,"foot_back":-8.67},"shift":{"arm_front_upper":[3.863,0.095],"leg_front_upper":[1.201,0.0],"arm_back_upper":[-1.32,0.494],"leg_back_upper":[-0.706,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.16,"root":[3.971,7.668],"angles":{"pelvis":2.34,"torso":-1.24,"head":13.26,"arm_front_upper":-84.57,"arm_front_lower":-37.77,"hand_front":104.01,"leg_front_upper":-1.52,"leg_front_lower":77.84,"foot_front":-50.64,"arm_back_upper":-11.55,"arm_back_lower":-157.62,"hand_back":9.55,"leg_back_upper":-66.91,"leg_back_lower":65.05,"foot_back":-6.31},"shift":{"arm_front_upper":[7.228,-0.087],"leg_front_upper":[1.716,0.0],"arm_back_upper":[-3.594,0.707],"leg_back_upper":[-1.01,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.17,"root":[7.835,7.804],"angles":{"pelvis":5.5,"torso":4.1,"head":8.45,"arm_front_upper":-102.56,"arm_front_lower":-6.42,"hand_front":48.53,"leg_front_upper":2.16,"leg_front_lower":74.56,"foot_front":-44.71,"arm_back_upper":31.85,"arm_back_lower":-177.18,"hand_back":-35.85,"leg_back_upper":-67.27,"leg_back_lower":62.12,"foot_back":-3.42},"shift":{"arm_front_upper":[11.023,-0.292],"leg_front_upper":[2.297,0.0],"arm_back_upper":[-6.158,0.946],"leg_back_upper":[-1.351,0.0]},"stretch":{"arm_front_upper":1.097,"arm_front_lower":1.097,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.18,"root":[12.106,7.956],"angles":{"pelvis":9.0,"torso":10.0,"head":2.74,"arm_front_upper":-108.78,"arm_front_lower":-6.42,"hand_front":8.2,"leg_front_upper":6.2,"leg_front_lower":68.65,"foot_front":-35.84,"arm_back_upper":115.51,"arm_back_lower":-147.64,"hand_back":-172.88,"leg_back_upper":-67.3,"leg_back_lower":58.2,"foot_back":0.11},"shift":{"arm_front_upper":[15.22,-0.519],"leg_front_upper":[2.94,0.0],"arm_back_upper":[-8.993,1.211],"leg_back_upper":[-1.729,0.0]},"stretch":{"arm_front_upper":1.333,"arm_front_lower":1.333,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.19,"root":[13.125,8.347],"angles":{"pelvis":10.36,"torso":13.62,"head":-3.8,"arm_front_upper":-111.01,"arm_front_lower":-6.42,"hand_front":12.69,"leg_front_upper":2.71,"leg_front_lower":73.48,"foot_front":-34.02,"arm_back_upper":108.83,"arm_back_lower":-129.64,"hand_back":-195.52,"leg_back_upper":-70.22,"leg_back_lower":64.01,"foot_back":-4.15},"shift":{"arm_front_upper":[15.611,-0.284],"leg_front_upper":[3.097,0.0],"arm_back_upper":[-9.463,1.367],"leg_back_upper":[-1.808,0.0]},"stretch":{"arm_front_upper":1.269,"arm_front_lower":1.269,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.2,"root":[13.806,8.609],"angles":{"pelvis":11.27,"torso":16.05,"head":-11.09,"arm_front_upper":-112.5,"arm_front_lower":-6.42,"hand_front":15.7,"leg_front_upper":0.44,"leg_front_lower":76.43,"foot_front":-32.57,"arm_back_upper":102.23,"arm_back_lower":-117.19,"hand_back":-208.94,"leg_back_upper":-71.98,"leg_back_lower":67.6,"foot_back":-6.88},"shift":{"arm_front_upper":[15.873,-0.127],"leg_front_upper":[3.202,0.0],"arm_back_upper":[-9.778,1.472],"leg_back_upper":[-1.86,0.0]},"stretch":{"arm_front_upper":1.233,"arm_front_lower":1.233,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.21,"root":[14.194,8.758],"angles":{"pelvis":11.79,"torso":17.43,"head":-17.22,"arm_front_upper":-113.35,"arm_front_lower":-6.42,"hand_front":17.41,"leg_front_upper":-0.84,"leg_front_lower":78.01,"foot_front":-31.67,"arm_back_upper":98.01,"arm_back_lower":-109.83,"hand_back":-216.39,"leg_back_upper":-72.92,"leg_back_lower":69.54,"foot_back":-8.4},"shift":{"arm_front_upper":[16.022,-0.037],"leg_front_upper":[3.261,0.0],"arm_back_upper":[-9.957,1.532],"leg_back_upper":[-1.89,0.0]},"stretch":{"arm_front_upper":1.214,"arm_front_lower":1.214,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.22,"root":[14.343,8.816],"angles":{"pelvis":11.98,"torso":17.96,"head":-20.6,"arm_front_upper":-113.69,"arm_front_lower":-6.42,"hand_front":18.08,"leg_front_upper":-1.33,"leg_front_lower":78.6,"foot_front":-31.31,"arm_back_upper":96.3,"arm_back_lower":-106.92,"hand_back":-219.25,"leg_back_upper":-73.27,"leg_back_lower":70.27,"foot_back":-8.98},"shift":{"arm_front_upper":[16.08,-0.003],"leg_front_upper":[3.284,0.0],"arm_back_upper":[-10.026,1.555],"leg_back_upper":[-1.902,0.0]},"stretch":{"arm_front_upper":1.208,"arm_front_lower":1.208,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.23,"root":[14.292,8.82],"angles":{"pelvis":12.0,"torso":18.12,"head":-22.71,"arm_front_upper":-111.47,"arm_front_lower":-6.42,"hand_front":19.9,"leg_front_upper":-1.47,"leg_front_lower":78.72,"foot_front":-31.73,"arm_back_upper":96.64,"arm_back_lower":-106.68,"hand_back":-219.36,"leg_back_upper":-73.34,"leg_back_lower":70.23,"foot_back":-8.89},"shift":{"arm_front_upper":[15.811,0.063],"leg_front_upper":[3.244,0.0],"arm_back_upper":[-9.905,1.557],"leg_back_upper":[-1.881,0.0]},"stretch":{"arm_front_upper":1.169,"arm_front_lower":1.169,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.24,"root":[14.179,8.82],"angles":{"pelvis":12.0,"torso":18.34,"head":-23.76,"arm_front_upper":-107.08,"arm_front_lower":-6.42,"hand_front":22.65,"leg_front_upper":-1.66,"leg_front_lower":78.83,"foot_front":-32.53,"arm_back_upper":97.49,"arm_back_lower":-106.63,"hand_back":-219.17,"leg_back_upper":-73.41,"leg_back_lower":70.05,"foot_back":-8.64},"shift":{"arm_front_upper":[15.324,0.175],"leg_front_upper":[3.169,0.0],"arm_back_upper":[-9.68,1.557],"leg_back_upper":[-1.844,0.0]},"stretch":{"arm_front_upper":1.109,"arm_front_lower":1.109,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.25,"root":[14.085,8.82],"angles":{"pelvis":12.0,"torso":18.52,"head":-24.0,"arm_front_upper":-102.98,"arm_front_lower":-6.42,"hand_front":24.54,"leg_front_upper":-1.81,"leg_front_lower":78.92,"foot_front":-33.19,"arm_back_upper":98.21,"arm_back_lower":-106.57,"hand_back":-219.03,"leg_back_upper":-73.47,"leg_back_lower":69.9,"foot_back":-8.43},"shift":{"arm_front_upper":[14.916,0.27],"leg_front_upper":[3.106,0.0],"arm_back_upper":[-9.492,1.557],"leg_back_upper":[-1.813,0.0]},"stretch":{"arm_front_upper":1.068,"arm_front_lower":1.068,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.26,"root":[14.008,8.82],"angles":{"pelvis":12.0,"torso":18.67,"head":-24.0,"arm_front_upper":-99.35,"arm_front_lower":-6.42,"hand_front":25.82,"leg_front_upper":-1.94,"leg_front_lower":78.99,"foot_front":-33.72,"arm_back_upper":98.79,"arm_back_lower":-106.51,"hand_back":-218.94,"leg_back_upper":-73.51,"leg_back_lower":69.77,"foot_back":-8.26},"shift":{"arm_front_upper":[14.582,0.347],"leg_front_upper":[3.055,0.0],"arm_back_upper":[-9.338,1.557],"leg_back_upper":[-1.787,0.0]},"stretch":{"arm_front_upper":1.04,"arm_front_lower":1.04,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.27,"root":[13.947,8.82],"angles":{"pelvis":12.0,"torso":18.79,"head":-24.0,"arm_front_upper":-96.33,"arm_front_lower":-6.42,"hand_front":26.67,"leg_front_upper":-2.04,"leg_front_lower":79.04,"foot_front":-34.14,"arm_back_upper":99.26,"arm_back_lower":-106.45,"hand_back":-218.87,"leg_back_upper":-73.55,"leg_back_lower":69.68,"foot_back":-8.13},"shift":{"arm_front_upper":[14.318,0.408],"leg_front_upper":[3.014,0.0],"arm_back_upper":[-9.216,1.557],"leg_back_upper":[-1.767,0.0]},"stretch":{"arm_front_upper":1.022,"arm_front_lower":1.022,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.28,"root":[13.901,8.82],"angles":{"pelvis":12.0,"torso":18.87,"head":-24.0,"arm_front_upper":-93.96,"arm_front_lower":-6.42,"hand_front":27.23,"leg_front_upper":-2.12,"leg_front_lower":79.07,"foot_front":-34.46,"arm_back_upper":99.61,"arm_back_lower":-106.4,"hand_back":-218.83,"leg_back_upper":-73.58,"leg_back_lower":69.6,"foot_back":-8.02},"shift":{"arm_front_upper":[14.118,0.454],"leg_front_upper":[2.984,0.0],"arm_back_upper":[-9.124,1.557],"leg_back_upper":[-1.751,0.0]},"stretch":{"arm_front_upper":1.011,"arm_front_lower":1.011,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.29,"root":[13.869,8.82],"angles":{"pelvis":12.0,"torso":18.94,"head":-24.0,"arm_front_upper":-92.25,"arm_front_lower":-6.42,"hand_front":27.59,"leg_front_upper":-2.17,"leg_front_lower":79.1,"foot_front":-34.68,"arm_back_upper":99.85,"arm_back_lower":-106.37,"hand_back":-218.8,"leg_back_upper":-73.59,"leg_back_lower":69.55,"foot_back":-7.95},"shift":{"arm_front_upper":[13.977,0.486],"leg_front_upper":[2.962,0.0],"arm_back_upper":[-9.059,1.557],"leg_back_upper":[-1.74,0.0]},"stretch":{"arm_front_upper":1.004,"arm_front_lower":1.004,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.3,"root":[13.848,8.82],"angles":{"pelvis":12.0,"torso":18.98,"head":-24.0,"arm_front_upper":-91.17,"arm_front_lower":-6.42,"hand_front":27.81,"leg_front_upper":-2.2,"leg_front_lower":79.11,"foot_front":-34.81,"arm_back_upper":100.01,"arm_back_lower":-106.34,"hand_back":-218.78,"leg_back_upper":-73.61,"leg_back_lower":69.51,"foot_back":-7.91},"shift":{"arm_front_upper":[13.889,0.507],"leg_front_upper":[2.948,0.0],"arm_back_upper":[-9.018,1.557],"leg_back_upper":[-1.734,0.0]},"stretch":{"arm_front_upper":1.001,"arm_front_lower":1.001,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.31,"root":[13.838,8.82],"angles":{"pelvis":12.0,"torso":19.0,"head":-24.0,"arm_front_upper":-90.4,"arm_front_lower":-6.94,"hand_front":28.19,"leg_front_upper":-2.22,"leg_front_lower":79.12,"foot_front":-34.88,"arm_back_upper":100.08,"arm_back_lower":-106.33,"hand_back":-218.78,"leg_back_upper":-73.61,"leg_back_lower":69.5,"foot_back":-7.89},"shift":{"arm_front_upper":[13.846,0.517],"leg_front_upper":[2.942,0.0],"arm_back_upper":[-8.998,1.557],"leg_back_upper":[-1.73,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.32,"root":[13.836,8.82],"angles":{"pelvis":12.0,"torso":19.0,"head":-24.0,"arm_front_upper":-90.0,"arm_front_lower":-7.53,"hand_front":28.53,"leg_front_upper":-2.22,"leg_front_lower":79.12,"foot_front":-34.9,"arm_back_upper":100.1,"arm_back_lower":-106.32,"hand_back":-218.78,"leg_back_upper":-73.61,"leg_back_lower":69.49,"foot_back":-7.88},"shift":{"arm_front_upper":[13.836,0.519],"leg_front_upper":[2.94,0.0],"arm_back_upper":[-8.993,1.557],"leg_back_upper":[-1.729,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.33,"root":[13.796,8.805],"angles":{"pelvis":11.96,"torso":18.94,"head":-24.0,"arm_front_upper":-87.99,"arm_front_lower":-11.38,"hand_front":30.24,"leg_front_upper":-2.16,"leg_front_lower":79.03,"foot_front":-35.0,"arm_back_upper":100.4,"arm_back_lower":-106.8,"hand_back":-218.33,"leg_back_upper":-73.53,"leg_back_lower":69.47,"foot_back":-7.89},"shift":{"arm_front_upper":[13.788,0.517],"leg_front_upper":[2.93,0.0],"arm_back_upper":[-8.963,1.551],"leg_back_upper":[-1.723,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.34,"root":[13.56,8.71],"angles":{"pelvis":11.72,"torso":18.61,"head":-24.0,"arm_front_upper":-80.87,"arm_front_lower":-23.67,"hand_front":34.72,"leg_front_upper":-1.81,"leg_front_lower":78.51,"foot_front":-35.62,"arm_back_upper":102.14,"arm_back_lower":-109.6,"hand_back":-215.66,"leg_back_upper":-73.05,"leg_back_lower":69.29,"foot_back":-7.96},"shift":{"arm_front_upper":[13.498,0.507],"leg_front_upper":[2.866,0.0],"arm_back_upper":[-8.785,1.52],"leg_back_upper":[-1.687,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.35,"root":[13.03,8.498],"angles":{"pelvis":11.17,"torso":17.86,"head":-23.99,"arm_front_upper":-70.66,"arm_front_lower":-38.72,"hand_front":38.0,"leg_front_upper":-1.01,"leg_front_lower":77.28,"foot_front":-36.96,"arm_back_upper":105.93,"arm_back_lower":-115.71,"hand_back":-209.73,"leg_back_upper":-71.95,"leg_back_lower":68.89,"foot_back":-8.12},"shift":{"arm_front_upper":[12.851,0.483],"leg_front_upper":[2.725,0.0],"arm_back_upper":[-8.385,1.449],"leg_back_upper":[-1.604,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.36,"root":[12.203,8.167],"angles":{"pelvis":10.32,"torso":16.69,"head":-23.76,"arm_front_upper":-58.47,"arm_front_lower":-53.85,"hand_front":38.49,"leg_front_upper":0.26,"leg_front_lower":75.19,"foot_front":-38.91,"arm_back_upper":111.5,"arm_back_lower":-124.89,"hand_back":-200.49,"leg_back_upper":-70.22,"leg_back_lower":68.24,"foot_back":-8.33},"shift":{"arm_front_upper":[11.84,0.446],"leg_front_upper":[2.505,0.0],"arm_back_upper":[-7.759,1.339],"leg_back_upper":[-1.475,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.37,"root":[11.138,7.741],"angles":{"pelvis":9.23,"torso":15.19,"head":-23.03,"arm_front_upper":-45.19,"arm_front_lower":-67.68,"hand_front":35.89,"leg_front_upper":1.91,"leg_front_lower":72.22,"foot_front":-41.13,"arm_back_upper":117.97,"arm_back_lower":-136.21,"hand_back":-188.39,"leg_back_upper":-67.97,"leg_back_lower":67.32,"foot_back":-8.58},"shift":{"arm_front_upper":[10.539,0.399],"leg_front_upper":[2.221,0.0],"arm_back_upper":[-6.955,1.197],"leg_back_upper":[-1.31,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0},"show":{"face":""}},
+    {"t":0.38,"root":[9.945,7.264],"angles":{"pelvis":8.0,"torso":13.5,"head":-21.72,"arm_front_upper":-31.77,"arm_front_lower":-79.43,"hand_front":30.71,"leg_front_upper":3.81,"leg_front_lower":68.45,"foot_front":-43.26,"arm_back_upper":123.79,"arm_back_lower":-148.56,"hand_back":-173.73,"leg_back_upper":-65.4,"leg_back_lower":66.2,"foot_back":-8.8},"shift":{"arm_front_upper":[9.08,0.346],"leg_front_upper":[1.902,0.0],"arm_back_upper":[-6.053,1.038],"leg_back_upper":[-1.124,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.39,"root":[8.751,6.786],"angles":{"pelvis":6.77,"torso":11.81,"head":-19.87,"arm_front_upper":-19.21,"arm_front_lower":-88.82,"hand_front":24.0,"leg_front_upper":5.79,"leg_front_lower":64.21,"foot_front":-44.98,"arm_back_upper":125.93,"arm_back_lower":-161.01,"hand_back":-155.29,"leg_back_upper":-62.78,"leg_back_lower":64.98,"foot_back":-8.97},"shift":{"arm_front_upper":[7.621,0.293],"leg_front_upper":[1.584,0.0],"arm_back_upper":[-5.151,0.879],"leg_back_upper":[-0.938,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.4,"root":[7.687,6.361],"angles":{"pelvis":5.68,"torso":10.31,"head":-17.67,"arm_front_upper":-8.43,"arm_front_lower":-95.86,"hand_front":17.12,"leg_front_upper":7.66,"leg_front_lower":59.95,"foot_front":-46.15,"arm_back_upper":110.48,"arm_back_lower":-174.02,"hand_back":-119.59,"leg_back_upper":-60.41,"leg_back_lower":63.79,"foot_back":-9.06},"shift":{"arm_front_upper":[6.32,0.246],"leg_front_upper":[1.3,0.0],"arm_back_upper":[-4.347,0.737],"leg_back_upper":[-0.773,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.41,"root":[6.859,6.03],"angles":{"pelvis":4.83,"torso":9.14,"head":-15.33,"arm_front_upper":-0.21,"arm_front_lower":-100.7,"hand_front":11.3,"leg_front_upper":9.21,"leg_front_lower":56.29,"foot_front":-46.81,"arm_back_upper":129.13,"arm_back_lower":-177.44,"hand_back":-129.17,"leg_back_upper":-58.54,"leg_back_lower":62.81,"foot_back":-9.1},"shift":{"arm_front_upper":[5.308,0.209],"leg_front_upper":[1.08,0.0],"arm_back_upper":[-3.722,0.626],"leg_back_upper":[-0.644,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.42,"root":[6.329,5.818],"angles":{"pelvis":4.28,"torso":8.39,"head":-13.13,"arm_front_upper":4.99,"arm_front_lower":-103.58,"hand_front":7.4,"leg_front_upper":10.25,"leg_front_lower":53.77,"foot_front":-47.1,"arm_back_upper":222.83,"arm_back_lower":-177.44,"hand_back":-219.26,"leg_back_upper":-57.32,"leg_back_lower":62.14,"foot_back":-9.1},"shift":{"arm_front_upper":[4.661,0.185],"leg_front_upper":[0.938,0.0],"arm_back_upper":[-3.322,0.556],"leg_back_upper":[-0.562,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.43,"root":[6.093,5.723],"angles":{"pelvis":4.04,"torso":8.06,"head":-11.28,"arm_front_upper":7.32,"arm_front_lower":-104.81,"hand_front":5.62,"leg_front_upper":10.74,"leg_front_lower":52.58,"foot_front":-47.19,"arm_back_upper":239.17,"arm_back_lower":-177.44,"hand_back":-233.99,"leg_back_upper":-56.78,"leg_back_lower":61.84,"foot_back":-9.1},"shift":{"arm_front_upper":[4.372,0.175],"leg_front_upper":[0.875,0.0],"arm_back_upper":[-3.143,0.524],"leg_back_upper":[-0.525,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.44,"root":[6.053,5.707],"angles":{"pelvis":4.0,"torso":8.0,"head":-9.97,"arm_front_upper":7.7,"arm_front_lower":-105.02,"hand_front":5.31,"leg_front_upper":10.82,"leg_front_lower":52.38,"foot_front":-47.2,"arm_back_upper":240.88,"arm_back_lower":-177.44,"hand_back":-235.44,"leg_back_upper":-56.69,"leg_back_lower":61.79,"foot_back":-9.1},"shift":{"arm_front_upper":[4.324,0.173],"leg_front_upper":[0.865,0.0],"arm_back_upper":[-3.113,0.519],"leg_back_upper":[-0.519,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.45,"root":[6.022,5.697],"angles":{"pelvis":3.98,"torso":7.97,"head":-9.24,"arm_front_upper":7.86,"arm_front_lower":-105.17,"hand_front":5.19,"leg_front_upper":10.83,"leg_front_lower":52.28,"foot_front":-47.19,"arm_back_upper":241.78,"arm_back_lower":-177.44,"hand_back":-236.16,"leg_back_upper":-56.6,"leg_back_lower":61.7,"foot_back":-9.09},"shift":{"arm_front_upper":[4.302,0.172],"leg_front_upper":[0.86,0.0],"arm_back_upper":[-3.097,0.516],"leg_back_upper":[-0.516,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.46,"root":[5.838,5.637],"angles":{"pelvis":3.86,"torso":7.79,"head":-9.01,"arm_front_upper":8.79,"arm_front_lower":-106.07,"hand_front":4.43,"leg_front_upper":10.89,"leg_front_lower":51.65,"foot_front":-47.11,"arm_back_upper":246.02,"arm_back_lower":-177.44,"hand_back":-239.37,"leg_back_upper":-56.04,"leg_back_lower":61.19,"foot_back":-9.0},"shift":{"arm_front_upper":[4.17,0.167],"leg_front_upper":[0.834,0.0],"arm_back_upper":[-3.003,0.5],"leg_back_upper":[-0.5,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.47,"root":[5.427,5.501],"angles":{"pelvis":3.59,"torso":7.38,"head":-8.99,"arm_front_upper":10.86,"arm_front_lower":-108.08,"hand_front":2.74,"leg_front_upper":11.03,"leg_front_lower":50.19,"foot_front":-46.88,"arm_back_upper":271.44,"arm_back_lower":-173.03,"hand_back":-266.89,"leg_back_upper":-54.8,"leg_back_lower":60.01,"foot_back":-8.8},"shift":{"arm_front_upper":[3.876,0.155],"leg_front_upper":[0.775,0.0],"arm_back_upper":[-2.791,0.465],"leg_back_upper":[-0.465,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.48,"root":[4.783,5.29],"angles":{"pelvis":3.16,"torso":6.74,"head":-8.87,"arm_front_upper":14.03,"arm_front_lower":-111.2,"hand_front":0.13,"leg_front_upper":11.36,"leg_front_lower":47.7,"foot_front":-46.41,"arm_back_upper":292.66,"arm_back_lower":-165.61,"hand_back":-291.92,"leg_back_upper":-52.83,"leg_back_lower":58.1,"foot_back":-8.44},"shift":{"arm_front_upper":[3.416,0.137],"leg_front_upper":[0.683,0.0],"arm_back_upper":[-2.46,0.41],"leg_back_upper":[-0.41,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.49,"root":[3.955,5.018],"angles":{"pelvis":2.61,"torso":5.92,"head":-8.3,"arm_front_upper":17.99,"arm_front_lower":-115.19,"hand_front":-3.13,"leg_front_upper":11.96,"leg_front_lower":44.07,"foot_front":-45.58,"arm_back_upper":302.45,"arm_back_lower":-157.39,"hand_back":-305.28,"leg_back_upper":-50.24,"leg_back_lower":55.51,"foot_back":-7.88},"shift":{"arm_front_upper":[2.825,0.113],"leg_front_upper":[0.565,0.0],"arm_back_upper":[-2.034,0.339],"leg_back_upper":[-0.339,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.5,"root":[3.027,4.713],"angles":{"pelvis":2.0,"torso":5.0,"head":-7.2,"arm_front_upper":22.29,"arm_front_lower":-119.66,"hand_front":-6.62,"leg_front_upper":12.97,"leg_front_lower":39.29,"foot_front":-44.25,"arm_back_upper":306.63,"arm_back_lower":-148.42,"hand_back":-313.21,"leg_back_upper":-47.27,"leg_back_lower":52.39,"foot_back":-7.13},"shift":{"arm_front_upper":[2.162,0.086],"leg_front_upper":[0.432,0.0],"arm_back_upper":[-1.557,0.259],"leg_back_upper":[-0.259,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.51,"root":[2.098,4.408],"angles":{"pelvis":1.39,"torso":4.08,"head":-5.7,"arm_front_upper":26.41,"arm_front_lower":-124.19,"hand_front":-9.9,"leg_front_upper":14.48,"leg_front_lower":33.44,"foot_front":-42.37,"arm_back_upper":307.89,"arm_back_lower":-139.36,"hand_back":-318.32,"leg_back_upper":-44.19,"leg_back_lower":49.02,"foot_back":-6.21},"shift":{"arm_front_upper":[1.499,0.06],"leg_front_upper":[0.3,0.0],"arm_back_upper":[-1.079,0.18],"leg_back_upper":[-0.18,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.52,"root":[1.27,4.136],"angles":{"pelvis":0.84,"torso":3.26,"head":-4.07,"arm_front_upper":29.92,"arm_front_lower":-128.29,"hand_front":-12.59,"leg_front_upper":16.51,"leg_front_lower":26.77,"foot_front":-39.92,"arm_back_upper":307.71,"arm_back_lower":-131.03,"hand_back":-321.82,"leg_back_upper":-41.34,"leg_back_lower":45.75,"foot_back":-5.25},"shift":{"arm_front_upper":[0.907,0.036],"leg_front_upper":[0.181,0.0],"arm_back_upper":[-0.653,0.109],"leg_back_upper":[-0.109,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.53,"root":[0.627,3.924],"angles":{"pelvis":0.41,"torso":2.62,"head":-2.62,"arm_front_upper":32.52,"arm_front_lower":-131.55,"hand_front":-14.48,"leg_front_upper":18.97,"leg_front_lower":19.76,"foot_front":-37.07,"arm_back_upper":307.0,"arm_back_lower":-124.33,"hand_back":-324.19,"leg_back_upper":-39.04,"leg_back_lower":43.01,"foot_back":-4.38},"shift":{"arm_front_upper":[0.448,0.018],"leg_front_upper":[0.09,0.0],"arm_back_upper":[-0.322,0.054],"leg_back_upper":[-0.054,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.54,"root":[0.215,3.789],"angles":{"pelvis":0.14,"torso":2.21,"head":-1.59,"arm_front_upper":34.11,"arm_front_lower":-133.67,"hand_front":-15.59,"leg_front_upper":21.51,"leg_front_lower":13.24,"foot_front":-34.18,"arm_back_upper":306.34,"arm_back_lower":-119.92,"hand_back":-325.62,"leg_back_upper":-37.53,"leg_back_lower":41.14,"foot_back":-3.75},"shift":{"arm_front_upper":[0.153,0.006],"leg_front_upper":[0.031,0.0],"arm_back_upper":[-0.11,0.018],"leg_back_upper":[-0.018,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.55,"root":[0.031,3.729],"angles":{"pelvis":0.02,"torso":2.03,"head":-1.09,"arm_front_upper":34.8,"arm_front_lower":-134.62,"hand_front":-16.05,"leg_front_upper":23.37,"leg_front_lower":8.81,"foot_front":-32.09,"arm_back_upper":305.99,"arm_back_lower":-117.91,"hand_back":-326.25,"leg_back_upper":-36.83,"leg_back_lower":40.27,"foot_back":-3.46},"shift":{"arm_front_upper":[0.022,0.001],"leg_front_upper":[0.004,0.0],"arm_back_upper":[-0.016,0.003],"leg_back_upper":[-0.003,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}},
+    {"t":0.56,"root":[0.0,3.718],"angles":{"pelvis":0.0,"torso":2.0,"head":-1.0,"arm_front_upper":34.91,"arm_front_lower":-134.78,"hand_front":-16.13,"leg_front_upper":23.8,"leg_front_lower":7.82,"foot_front":-31.62,"arm_back_upper":305.93,"arm_back_lower":-117.57,"hand_back":-326.36,"leg_back_upper":-36.72,"leg_back_lower":40.12,"foot_back":-3.41},"shift":{"arm_front_upper":[0.0,0.0],"leg_front_upper":[0.0,0.0],"arm_back_upper":[0.0,0.0],"leg_back_upper":[0.0,0.0]},"stretch":{"arm_front_upper":1.0,"arm_front_lower":1.0,"leg_front_upper":1.0,"leg_front_lower":1.0,"arm_back_upper":1.0,"arm_back_lower":1.0,"leg_back_upper":1.0,"leg_back_lower":1.0}}
+  ]
 }

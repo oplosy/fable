@@ -1,407 +1,467 @@
-"""Draws Bruno, the street brawler, as SVG cutout parts and writes his rig.json.
+"""Draws Bruno, the street brawler, as the parts of his bending rig and writes his rig.json.
 
 Run from the project root: python tools/draw_bruno.py
 He stands three-quarter view facing right: the near arm and leg (left on screen) are the
-rig's "front" limbs and draw over the body, the far ones draw behind it.
-Shapes are written in design units on a 420x560 canvas and every SVG is emitted at
-SCALE, so the textures and rig.json are in art pixels at 5 art px per world px (the
-closest camera zoom shows them 1:1). All parts share the canvas, so pivots are canvas points.
-
-Look (user's reference, session 13): thick dark outline, 2-3 cel tones per colour with the
-light from the upper right, a rim highlight on the lit edge, layered costume, big eyes.
-Limbs are tapered capsules whose round ends sit on the joints, so a child turning on its
-parent's cap never opens a gap.
+rig's "front" limbs, the far ones the "back" limbs. Body parts share one canvas, so pivots
+are canvas points. An arm or leg is one picture, drawn hanging straight down, that the game
+bends along its joints; so are the sash tails. Shapes are in design units; files and
+rig.json are in art pixels, 8 per world pixel (CharacterData.pixels_per_unit).
 """
 
 import json
 import math
 from pathlib import Path
 
+from vector_art import INK, OUTER, Art, Tube, blob, curve, path, place
+
 OUT = Path("assets/characters/bruno")
-DESIGN = (420, 560)
-SCALE = 0.3
-FEET = (212, 546)
-OUTLINE = "#1d1a2b"
-EDGE = 6.0
+CANVAS = (1000, 1300)
+# 34 world px from the soles to the top of the hair in the fighting stance.
+SCALE = 0.23
+FEET = (490, 1257)
 
-SKIN, SKIN_S, SKIN_D, SKIN_H = "#f2bb8e", "#d68a62", "#a9603f", "#ffdcbc"
-HAIR_T, HAIR_B, HAIR_S, HAIR_H = "#55406a", "#2a1f36", "#1a1324", "#8a72ad"
-TANK, TANK_S = "#f5f2ec", "#cdc5d8"
-VEST, VEST_S, VEST_D, VEST_H = "#c8323f", "#8f1f35", "#5c1328", "#f06464"
-JEAN, JEAN_S, JEAN_D, JEAN_H = "#3d52a0", "#2b3a7a", "#1d2756", "#6a83d2"
-WRAP, WRAP_S, WRAP_H = "#d9343f", "#99202f", "#ff7a7a"
-GLOVE, GLOVE_S, GLOVE_H = "#34304a", "#1f1c2e", "#6d6890"
-SHOE, SHOE_S, SHOE_H = "#d9343f", "#99202f", "#ff6a6a"
-SOLE, SOLE_S = "#f5f2ec", "#bdb3c6"
-BELT, BELT_S, GOLD, GOLD_S = "#5b3a2b", "#3b2419", "#f3c64b", "#b9862a"
-IRIS, IRIS_S = "#e39a2c", "#8a4a12"
-# The far limbs sit in the body's shadow.
-FAR_DIM = 0.22
+SKIN, SKIN_S, SKIN_D, SKIN_H = "#f0ae7c", "#c9764f", "#9c4f3c", "#ffd9ae"
+HAIR, HAIR_S, HAIR_M, HAIR_H = "#3d2a5c", "#22163a", "#5d3f8c", "#9a74d6"
+RED, RED_S, RED_D, RED_H = "#d42f3c", "#971c36", "#5f1230", "#ff7266"
+TANK, TANK_S, TANK_D = "#f3eee6", "#bfb3cd", "#8f82a8"
+JEAN, JEAN_S, JEAN_D, JEAN_H = "#3a4b96", "#263067", "#181d47", "#6d86dc"
+LEATHER, LEATHER_S, LEATHER_H = "#38324f", "#1f1a30", "#746c9c"
+GOLD, GOLD_S, GOLD_H = "#ffb92e", "#c9701b", "#fff0a6"
+WHITE, WHITE_S = "#f7f3ee", "#b6abc4"
 
-# Joint centres and cap radii (design units).
-ARM = {
-    "front": {"shoulder": (142, 288, 22), "elbow": (138, 346, 17), "wrist": (143, 390, 15)},
-    "back": {"shoulder": (284, 288, 20), "elbow": (290, 346, 16), "wrist": (289, 390, 14)},
-}
-LEG = {
-    "front": {"hip": (188, 418, 26), "knee": (190, 466, 22), "ankle": (190, 500, 19)},
-    "back": {"hip": (244, 418, 25), "knee": (246, 464, 21), "ankle": (246, 496, 18)},
-}
-PIVOTS = {
-    "pelvis": (215, 402),
-    "torso": (215, 392),
-    "head": (210, 250),
-    **{f"arm_{s}_upper": ARM[s]["shoulder"][:2] for s in ARM},
-    **{f"arm_{s}_lower": ARM[s]["elbow"][:2] for s in ARM},
-    **{f"hand_{s}": ARM[s]["wrist"][:2] for s in ARM},
-    **{f"leg_{s}_upper": LEG[s]["hip"][:2] for s in LEG},
-    **{f"leg_{s}_lower": LEG[s]["knee"][:2] for s in LEG},
-    **{f"foot_{s}": LEG[s]["ankle"][:2] for s in LEG},
-}
-POINTS = {
-    "hand_front": (141, 410), "hand_back": (291, 408), "head_top": (205, 12),
-    # Where each sneaker's sole meets the floor, for tools/plant_feet.py.
-    "heel_front": (152, 546), "toe_front": (252, 544), "heel_back": (222, 540), "toe_back": (306, 538),
-}
+# Joints with the limbs hanging straight down, and how long each bone is.
+UPPER_ARM, FOREARM, THIGH, SHIN = 173, 148, 195, 178
+SHOULDER = {"front": (352, 536), "back": (622, 522)}
+HIP = {"front": (434, 806), "back": (536, 802)}
+FIST = 58
+PIVOTS = {"pelvis": (486, 790), "torso": (484, 772), "head": (518, 468)}
+for side in ("front", "back"):
+    (sx, sy), (hx, hy) = SHOULDER[side], HIP[side]
+    PIVOTS |= {
+        f"arm_{side}_upper": (sx, sy), f"arm_{side}_lower": (sx, sy + UPPER_ARM),
+        f"hand_{side}": (sx, sy + UPPER_ARM + FOREARM),
+        f"leg_{side}_upper": (hx, hy), f"leg_{side}_lower": (hx, hy + THIGH), f"foot_{side}": (hx, hy + THIGH + SHIN),
+    }
+POINTS = {"head_top": (520, 40)}
+for side in ("front", "back"):
+    (wx, wy), (ax, ay) = PIVOTS[f"hand_{side}"], PIVOTS[f"foot_{side}"]
+    POINTS |= {f"hand_{side}": (wx, wy + FIST), f"heel_{side}": (ax - 66, ay + 78), f"toe_{side}": (ax + 152, ay + 78)}
+
+# Back to front.
 DRAW_ORDER = [
-    "arm_back_upper", "arm_back_lower", "hand_back",
-    "leg_back_upper", "leg_back_lower", "foot_back",
-    "pelvis",
-    "leg_front_upper", "leg_front_lower", "foot_front",
-    "torso", "head",
-    "arm_front_upper", "arm_front_lower", "hand_front",
+    "sash_short", "sash_long", "arm_back", "hand_back", "pelvis_ink", "foot_back", "leg_back", "foot_front", "leg_front",
+    "pelvis", "torso", "hair_ink", "head", "face", "hair", "collar", "arm_front", "hand_front",
 ]
-HIERARCHY = {
-    "pelvis": "", "torso": "pelvis", "head": "torso",
-    "arm_front_upper": "torso", "arm_front_lower": "arm_front_upper", "hand_front": "arm_front_lower",
-    "arm_back_upper": "torso", "arm_back_lower": "arm_back_upper", "hand_back": "arm_back_lower",
-    "leg_front_upper": "pelvis", "leg_front_lower": "leg_front_upper", "foot_front": "leg_front_lower",
-    "leg_back_upper": "pelvis", "leg_back_lower": "leg_back_upper", "foot_back": "leg_back_lower",
-}
+HAIR_PIVOT = (560, 250)
+HAIR_SPRING = {"stiffness": 260, "damping": 13, "sway": 0.0011, "limit": 0.16}
 
 
-class Part:
-    """One part's SVG body: shapes with clipped shading, outlines and detail lines."""
+# Body parts -----------------------------------------------------------------------------
 
-    def __init__(self, name):
-        self.name = name
-        self.defs = []
-        self.body = []
-        self.count = 0
-
-    def shape(self, base, fill, shades=(), lines=(), edge=EDGE):
-        """A filled shape, its shades clipped inside it, its outline, then inner lines.
-        A shade is (path, colour[, opacity])."""
-        self.count += 1
-        cid = f"{self.name}_{self.count}"
-        self.defs.append(f'<clipPath id="{cid}"><path d="{base}"/></clipPath>')
-        self.body.append(f'<path d="{base}" fill="{fill}"/>')
-        if shades:
-            self.body.append(f'<g clip-path="url(#{cid})">')
-            for s in shades:
-                opacity = s[2] if len(s) > 2 else 1
-                self.body.append(f'<path d="{s[0]}" fill="{s[1]}" opacity="{opacity}"/>')
-            self.body.append("</g>")
-        if edge:
-            self.body.append(f'<path d="{base}" fill="none" stroke="{OUTLINE}" stroke-width="{edge}" stroke-linejoin="round"/>')
-        for d in lines:
-            self.line(d)
-
-    def line(self, d, width=3.0, colour=OUTLINE):
-        self.body.append(f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="{width}" '
-                         f'stroke-linecap="round" stroke-linejoin="round"/>')
-
-    def raw(self, text):
-        self.body.append(text)
-
-    def svg(self):
-        w, h = DESIGN
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w * SCALE:g}" height="{h * SCALE:g}" '
-                f'viewBox="0 0 {w} {h}"><defs>{"".join(self.defs)}</defs>{"".join(self.body)}</svg>\n')
+def fist(a, x, y, angle, scale=1.0, flip=False):
+    """A fingerless glove with a glowing knuckle guard, punching towards +x."""
+    def p(points):
+        return place(points, x, y, angle, scale, flip)
+    palm = blob(p([(-62, -34), (-20, -56), (26, -58), (44, -30), (44, 34), (18, 56), (-28, 50), (-62, 32)]))
+    fingers = [blob(p([(8, top), (48, top - 4), (72, top + 5), (74, top + 24), (50, top + 32), (8, top + 30)]))
+               for top in (-60, -32, -4, 23)]
+    thumb = blob(p([(-34, 14), (-8, -2), (28, -8), (54, -2), (58, 16), (40, 27), (6, 30), (-24, 42)]))
+    a.back(palm, *fingers, thumb)
+    a.fill(palm, LEATHER, [(blob(p([(-80, 4), (0, 8), (60, 30), (40, 80), (-80, 70)])), LEATHER_S),
+                           (blob(p([(-48, -36), (-18, -48), (16, -50), (12, -42), (-16, -38), (-42, -26)])), LEATHER_H)])
+    for f, top in zip(fingers, (-60, -32, -4, 23)):
+        a.fill(f, SKIN, [(blob(p([(0, top + 16), (40, top + 18), (80, top + 12), (80, top + 40), (0, top + 40)])), SKIN_S),
+                         (blob(p([(48, top + 1), (62, top + 5), (66, top + 11), (52, top + 8)])), SKIN_H)], edge=5)
+    guard = blob(p([(6, -62, 1), (30, -64, 1), (36, -30), (36, 20), (28, 54, 1), (4, 52, 1), (12, 10), (12, -28)]))
+    a.fill(guard, GOLD, [(blob(p([(-4, -70), (12, -66), (18, -20), (18, 20), (10, 60), (-6, 60)])), GOLD_S),
+                         (blob(p([(27, -56), (33, -30), (33, 0), (28, 0), (26, -28)])), GOLD_H)], edge=5)
+    a.fill(thumb, SKIN, [(blob(p([(-40, 26), (0, 14), (40, 12), (70, 8), (60, 40), (-30, 60)])), SKIN_S),
+                         (blob(p([(10, -3), (34, -4), (48, 2), (30, 3), (12, 4)])), SKIN_H)], edge=5)
 
 
-def taper(a, ra, b, rb):
-    """Closed path around two circles (centre a radius ra, centre b radius rb): a limb
-    whose round ends sit on its joints."""
-    (ax, ay), (bx, by) = a, b
-    d = math.dist(a, b)
-    theta = math.atan2(by - ay, bx - ax)
-    alpha = math.acos(max(-1.0, min(1.0, (ra - rb) / d)))
-
-    def at(c, r, angle):
-        return f"{c[0] + r * math.cos(angle):.2f},{c[1] + r * math.sin(angle):.2f}"
-
-    return (f"M{at(a, ra, theta + alpha)} L{at(b, rb, theta + alpha)} "
-            f"A{rb},{rb} 0 0 0 {at(b, rb, theta - alpha)} L{at(a, ra, theta - alpha)} "
-            f"A{ra},{ra} 0 1 0 {at(a, ra, theta + alpha)} Z")
-
-
-def shifted(a, ra, b, rb, dx, dy, grow=0.0):
-    return taper((a[0] + dx, a[1] + dy), ra + grow, (b[0] + dx, b[1] + dy), rb + grow)
-
-
-def limb(part, a, ra, b, rb, base, shade, light, far, lines=()):
-    """A tapered limb with shading; `base` fills the lit side over the shade."""
-    full = f"M0,0 H{DESIGN[0]} V{DESIGN[1]} H0 Z"
-    shades: list = [(full, shade), (shifted(a, ra, b, rb, ra * 0.5, -2), base),
-              (shifted(a, ra, b, rb, ra * 1.75, -2), light, 0.75)]
-    if far:
-        shades.append((full, OUTLINE, FAR_DIM))
-    part.shape(taper(a, ra, b, rb), base, shades, lines)
+def arm(a, stations, far=False, flip=False):
+    """Bare upper arm, wrapped forearm. `flip` when the limb's lit side is b."""
+    t = Tube(stations)
+    lit = -1 if flip else 1
+    body = t.outline()
+    a.back(body)
+    a.fill(body, a.gradient([(0, SKIN if not far else "#dd9668"), (1, "#e2996b" if not far else "#c67f58")]), [
+        (t.band(-lit, -lit * 0.05, 0, 1), SKIN_S),
+        (t.band(-lit, -lit * 0.62, 0, 1), SKIN_D, 0.75),
+        (t.band(lit * 0.82, lit * 0.5, 0.08, 0.42, 0.5), SKIN_H),
+    ], edge=0)
+    a.stroke([t.at(round(q * (len(t.s) - 1)), lit * s) for q, s in ((0.17, -0.55), (0.25, -0.2), (0.30, 0.3))], 5, SKIN_D)
+    a.stroke([t.at(round(q * (len(t.s) - 1)), lit * s) for q, s in ((0.44, 0.75), (0.47, 0.4), (0.53, 0.25))], 5, SKIN_D)
+    # The wrap.
+    k0, k1 = 0.60, 1.0
+    wrap = t.cloth(k0, k1, 11, 1.06)
+    a.back(wrap, width=OUTER * 0.72)
+    shade = RED_S if not far else RED_D
+    a.fill(wrap, RED if not far else "#b02438", [
+        (t.band(-lit * 1.2, -lit * 0.1, k0 - 0.05, k1), shade),
+        (t.band(lit * 0.95, lit * 0.62, k0 + 0.03, k1 - 0.06, 0.4), RED_H),
+    ])
+    for q in (0.69, 0.78, 0.87):
+        a.stroke(t.ring(q, 9, 1.08), 6)
+    return t
 
 
-def is_far(side):
-    return side == "back"
+def leg(a, stations, far=False, torn=False):
+    t = Tube(stations)
+    body = t.outline(open_end=True)
+    a.back(body)
+    top, low = (JEAN, "#31408a") if not far else ("#2d3a7c", "#243069")
+    a.fill(body, a.gradient([(0, top), (1, low)]), [
+        (t.band(-1, -0.02, 0, 1), JEAN_S if not far else JEAN_D),
+        (t.band(-1, -0.6, 0, 1), JEAN_D, 0.8),
+        (t.band(0.86, 0.6, 0.12, 0.46, 0.45), JEAN_H, 1 if not far else 0.5),
+        (t.band(0.86, 0.62, 0.58, 0.88, 0.45), JEAN_H, 1 if not far else 0.5),
+    ], edge=0)
+    # Folds behind the knee and over the shoe.
+    for q, bulge, span in ((0.47, -10, 0.55), (0.53, 6, 0.5), (0.80, 10, 0.6)):
+        r = t.ring(q, bulge, 1.0)
+        a.stroke(r[5:] if span < 0.58 else r[:7], 6)
+    if torn:
+        x, y = t.at(round(0.50 * (len(t.s) - 1)), 0.32)
+        tear = blob(place([(-34, -10, 1), (-14, -16), (2, -26, 1), (12, -14), (34, -12, 1), (26, 2), (36, 14, 1),
+                           (8, 16), (-6, 27, 1), (-14, 14), (-36, 12, 1), (-26, 2)], x, y, 0.35, 1.05))
+        a.fill(tear, SKIN, [(blob(place([(-50, -40), (50, -40), (40, -8), (0, -8), (-16, 40), (-50, 40)], x, y, 0.35)), SKIN_S)], edge=6)
+        a.stroke(place([(-24, 0), (0, 3), (26, 0)], x, y, 0.35), 6, "#a9b9f2")
+    # The rolled cuff.
+    cuff = t.cloth(0.87, 1.0, 12, 1.16)
+    a.back(cuff, width=OUTER * 0.72)
+    a.fill(cuff, "#8ea2ea" if not far else "#6275c2", [(t.band(-1.3, 0.0, 0.8, 1.0), "#5d70c0" if not far else "#44549b")])
+    return t
 
 
-def arm_upper(side):
-    p = Part(f"arm_{side}_upper")
-    s, e = ARM[side]["shoulder"], ARM[side]["elbow"]
-    lines = [] if is_far(side) else [f"M{e[0] - 8},{e[1] - 22} C{e[0] - 2},{e[1] - 18} {e[0] + 4},{e[1] - 18} {e[0] + 10},{e[1] - 22}"]
-    limb(p, s[:2], s[2], e[:2], e[2], SKIN, SKIN_S, SKIN_H, is_far(side), lines)
-    # The vest's armhole rim rides on the shoulder.
-    x, y = s[0], s[1] - 12
-    rim = f"M{x - 20},{y + 2} C{x - 12},{y - 10} {x + 10},{y - 12} {x + 22},{y - 2} C{x + 16},{y + 8} {x - 12},{y + 10} {x - 20},{y + 2} Z"
-    shades: list = [(f"M0,{y} H{DESIGN[0]} V{DESIGN[1]} H0 Z", VEST_S)]
-    if is_far(side):
-        shades.append((f"M0,0 H{DESIGN[0]} V{DESIGN[1]} H0 Z", OUTLINE, FAR_DIM))
-    p.shape(rim, VEST, shades, edge=5)
-    return p
+def shoe(a, x, y, angle=0.0, scale=1.0, far=False):
+    """A high-top; (x, y) is the ankle, the sole lies 78 below it."""
+    def p(points):
+        return place(points, x, y, angle, scale)
+    upper = blob(p([(-48, -44, 1), (-4, -36), (42, -48, 1), (54, -14), (92, 8), (134, 22), (152, 52), (146, 66, 1), (-60, 66, 1), (-60, 20)]))
+    sole = blob(p([(-68, 46, 1), (0, 50), (90, 46), (156, 40, 1), (164, 62), (150, 80, 1), (-62, 80, 1), (-74, 64)]))
+    a.back(upper, sole)
+    red, shade = (RED, RED_S) if not far else ("#ab2338", RED_D)
+    a.fill(upper, a.gradient([(0, red), (1, red)]), [
+        (blob(p([(-80, -60), (-24, -50), (-22, 0), (10, 24), (90, 34), (160, 44), (160, 90), (-80, 90)])), shade),
+        (blob(p([(62, -4), (98, 14), (126, 24), (120, 28), (88, 20), (60, 8)])), RED_H),
+    ])
+    toe = blob(p([(100, 6, 1), (134, 18), (156, 50), (150, 70, 1), (94, 70, 1), (90, 36)]))
+    a.fill(toe, WHITE if not far else "#cfc6d8", [(blob(p([(80, 40), (120, 36), (170, 50), (160, 80), (80, 80)])), WHITE_S)], edge=5)
+    patch = blob(p([(-30, -8), (0, -14), (12, 10), (-4, 32), (-30, 28), (-40, 8)]))
+    a.fill(patch, GOLD, [(blob(p([(-50, 10), (0, 12), (20, 30), (-10, 50), (-50, 40)])), GOLD_S)], edge=5)
+    for i in range(3):
+        a.stroke(p([(30 + i * 19, -24 + i * 13), (46 + i * 17, -8 + i * 12), (52 + i * 16, 8 + i * 9)]), 12)
+        a.stroke(p([(31 + i * 19, -23 + i * 13), (46 + i * 17, -8 + i * 12), (51 + i * 16, 6 + i * 9)]), 7, WHITE)
+    a.fill(sole, WHITE if not far else "#cfc6d8", [(blob(p([(-90, 64), (0, 66), (100, 62), (180, 58), (180, 100), (-90, 100)])), WHITE_S)], edge=0)
+    a.stroke(p([(-72, 47), (0, 51), (90, 47), (158, 41)]), 7)
 
 
-def arm_lower(side):
-    p = Part(f"arm_{side}_lower")
-    e, w = ARM[side]["elbow"], ARM[side]["wrist"]
-    limb(p, e[:2], e[2], w[:2], w[2], SKIN, SKIN_S, SKIN_H, is_far(side))
-    # Red hand wraps over the lower forearm.
-    top = e[1] + 16
-    wrap = taper((e[0] + (w[0] - e[0]) * 0.35, top), e[2] + 1, w[:2], w[2] + 1)
-    full = f"M0,0 H{DESIGN[0]} V{DESIGN[1]} H0 Z"
-    shades: list = [(full, WRAP_S), (shifted((e[0] + (w[0] - e[0]) * 0.35, top), e[2] + 1, w[:2], w[2] + 1, 8, -2), WRAP),
-              (shifted((e[0] + (w[0] - e[0]) * 0.35, top), e[2] + 1, w[:2], w[2] + 1, 26, -2), WRAP_H, 0.7)]
-    if is_far(side):
-        shades.append((full, OUTLINE, FAR_DIM))
-    bands = [f"M{w[0] - 17},{top + 10} L{w[0] + 17},{top + 6}", f"M{w[0] - 17},{top + 22} L{w[0] + 17},{top + 18}"]
-    p.shape(wrap, WRAP, shades, bands, edge=5)
-    return p
+def torso(a):
+    body = blob([(452, 462, 1), (396, 476), (338, 506), (344, 570), (384, 650), (404, 730), (398, 786, 1),
+                 (566, 786, 1), (566, 716), (606, 640), (646, 560), (642, 502), (596, 474), (560, 462, 1)])
+    a.back(body)
+    a.fill(body, a.gradient([(0, TANK), (1, "#ded5e2")]), [
+        (blob([(330, 440), (470, 480), (486, 560), (476, 640), (486, 800), (330, 800)]), TANK_S),
+        # Under the chest, down the middle, and the abs.
+        (blob([(480, 604), (536, 622), (596, 598), (590, 612), (538, 642), (488, 632)]), TANK_S),
+        (blob([(440, 740), (520, 752), (600, 730), (600, 800), (430, 800)]), TANK_S),
+        # The head's shadow.
+        (blob([(430, 440), (600, 440), (612, 496), (570, 530), (500, 536), (446, 520)]), TANK_D, 0.85),
+    ])
+    # Bare skin in the tank's neckline.
+    neck_hole = blob([(470, 455, 1), (570, 455, 1), (578, 484), (548, 522), (508, 526), (474, 500)])
+    a.fill(neck_hole, SKIN_S, [(blob([(500, 540), (520, 506), (560, 486), (600, 480), (600, 540)]), SKIN),
+                               (blob([(450, 440), (590, 440), (584, 478), (530, 498), (470, 500)]), SKIN_D)], edge=6)
+    a.stroke([(541, 540), (545, 580), (540, 618)], 5, TANK_D)
+    a.stroke([(486, 612), (536, 630), (590, 604)], 5, TANK_D)
+    a.stroke([(532, 650), (524, 700), (520, 740)], 5, TANK_D)
+    a.stroke([(500, 684), (524, 690), (552, 680)], 4, TANK_D)
 
 
-def hand(side):
-    p = Part(f"hand_{side}")
-    x, y = ARM[side]["wrist"][:2]
-    # A fingerless glove balled into a fist below the wrist.
-    fist = (f"M{x - 18},{y + 2} C{x - 26},{y + 14} {x - 22},{y + 34} {x - 8},{y + 40} "
-            f"C{x + 8},{y + 46} {x + 26},{y + 40} {x + 28},{y + 26} C{x + 30},{y + 12} {x + 24},{y + 2} {x + 14},{y - 2} "
-            f"C{x + 4},{y - 6} {x - 10},{y - 4} {x - 18},{y + 2} Z")
-    full = f"M0,0 H{DESIGN[0]} V{DESIGN[1]} H0 Z"
-    shades: list = [(f"M{x - 30},{y + 18} C{x - 20},{y + 38} {x},{y + 46} {x + 20},{y + 46} L{x + 20},{y + 60} L{x - 30},{y + 60} Z", GLOVE_S),
-              (f"M{x - 16},{y + 26} C{x - 4},{y + 30} {x + 10},{y + 30} {x + 22},{y + 26} L{x + 22},{y + 34} C{x + 10},{y + 38} {x - 4},{y + 38} {x - 16},{y + 34} Z", GLOVE_S),
-              (f"M{x + 10},{y + 2} C{x + 22},{y + 4} {x + 26},{y + 12} {x + 26},{y + 20} C{x + 20},{y + 12} {x + 14},{y + 8} {x + 6},{y + 6} Z", GLOVE_H, 0.9)]
-    if is_far(side):
-        shades.append((full, OUTLINE, FAR_DIM))
-    knuckles = [f"M{x - 4},{y + 6} C{x},{y + 14} {x},{y + 24} {x - 4},{y + 32}",
-                f"M{x + 10},{y + 6} C{x + 14},{y + 14} {x + 14},{y + 24} {x + 10},{y + 32}"]
-    p.shape(fist, GLOVE, shades, knuckles)
-    return p
+def jacket(a):
+    """The open sleeveless leather jacket over the torso."""
+    far = blob([(566, 462, 1), (610, 474), (654, 498), (660, 556), (622, 640), (588, 716), (588, 758, 1),
+                (552, 752, 1), (570, 690), (586, 610), (584, 530)])
+    near = blob([(462, 456, 1), (400, 470), (332, 500), (322, 540), (342, 600), (366, 676), (356, 742, 1),
+                 (454, 752, 1), (466, 690), (480, 620), (478, 540)])
+    a.back(far, near)
+    a.fill(far, a.gradient([(0, RED), (1, "#b52639")]), [
+        (blob([(540, 640), (600, 610), (640, 560), (680, 540), (680, 780), (530, 780)]), RED_S),
+        (blob([(630, 500), (650, 512), (651, 548), (640, 566), (638, 530)]), RED_H),
+        (blob([(540, 440), (580, 470), (598, 540), (596, 620), (570, 760), (540, 760)]), RED_D),
+    ])
+    a.fill(near, a.gradient([(0, RED), (1, "#bb273a")]), [
+        (blob([(300, 480), (352, 520), (372, 600), (404, 680), (410, 800), (300, 800)]), RED_S),
+        (blob([(300, 540), (338, 570), (360, 650), (378, 720), (380, 800), (300, 800)]), RED_D, 0.9),
+        (blob([(452, 500), (470, 540), (470, 620), (456, 700), (452, 790), (500, 790), (500, 480)]), RED_D, 0.65),
+        (blob([(396, 484), (430, 476), (438, 484), (404, 496), (372, 512), (374, 500)]), RED_H),
+    ])
+    # Seams, a pocket and studs.
+    a.stroke([(362, 716), (408, 726), (456, 726)], 5, RED_D)
+    a.stroke([(560, 726), (576, 730), (590, 726)], 5, RED_D)
+    for x, y in ((456, 560), (455, 622), (446, 688)):
+        a.body.append(f'<circle cx="{x}" cy="{y}" r="8" fill="{GOLD}" stroke="{INK}" stroke-width="4"/>'
+                      f'<circle cx="{x + 2}" cy="{y - 2}" r="2.6" fill="{GOLD_H}"/>')
 
 
-def leg_upper(side):
-    p = Part(f"leg_{side}_upper")
-    h, k = LEG[side]["hip"], LEG[side]["knee"]
-    limb(p, h[:2], h[2], k[:2], k[2], JEAN, JEAN_D, JEAN_H, is_far(side))
-    return p
+def collar(a):
+    far = blob([(566, 530, 1), (584, 506), (612, 486), (650, 470, 1), (664, 500), (650, 534), (604, 560, 1)])
+    near = blob([(492, 566, 1), (442, 540), (394, 500), (378, 456), (384, 420, 1), (424, 454), (468, 482), (504, 510)])
+    a.back(far, near)
+    a.fill(far, RED_S, [(blob([(620, 470), (680, 470), (670, 530), (626, 556), (628, 510)]), RED)])
+    a.fill(near, RED, [(blob([(370, 460), (412, 500), (464, 540), (496, 580), (370, 580)]), RED_S),
+                       (blob([(392, 436), (420, 464), (460, 490), (450, 492), (414, 472), (392, 448)]), RED_H)])
 
 
-def leg_lower(side):
-    p = Part(f"leg_{side}_lower")
-    k, a = LEG[side]["knee"], LEG[side]["ankle"]
-    lines = []
-    shades_extra = []
-    if not is_far(side):
-        # A torn knee with skin showing.
-        x, y = k[:2]
-        rip = f"M{x - 14},{y - 2} L{x - 6},{y - 8} L{x},{y} L{x + 8},{y - 6} L{x + 14},{y + 2} L{x + 10},{y + 12} L{x + 2},{y + 8} L{x - 4},{y + 16} L{x - 12},{y + 10} Z"
-        shades_extra.append((rip, SKIN_S))
-        lines = [f"M{x - 14},{y - 2} L{x - 6},{y - 8} L{x},{y} L{x + 8},{y - 6} L{x + 14},{y + 2}",
-                 f"M{x - 12},{y + 10} L{x - 4},{y + 16} L{x + 2},{y + 8} L{x + 10},{y + 12}"]
-    full = f"M0,0 H{DESIGN[0]} V{DESIGN[1]} H0 Z"
-    shades: list = [(full, JEAN_D), (shifted(k, k[2], a, a[2], k[2] * 0.5, -2), JEAN),
-              (shifted(k, k[2], a, a[2], k[2] * 1.75, -2), JEAN_H, 0.75)] + shades_extra
-    if is_far(side):
-        shades.append((full, OUTLINE, FAR_DIM))
-    p.shape(taper(k[:2], k[2], a[:2], a[2]), JEAN, shades, lines)
-    # Rolled cuff above the shoe.
-    x, y, r = a
-    cuff = f"M{x - r - 3},{y - 14} L{x + r + 3},{y - 14} L{x + r + 3},{y + 2} L{x - r - 3},{y + 2} Z"
-    cuff_shades: list = [(f"M0,{y - 4} H{DESIGN[0]} V{DESIGN[1]} H0 Z", JEAN_S)]
-    if is_far(side):
-        cuff_shades.append((full, OUTLINE, FAR_DIM))
-    p.shape(cuff, JEAN_H, cuff_shades, edge=5)
-    return p
+def chain(a):
+    pts = curve([(486, 516), (502, 560), (536, 582), (566, 560), (576, 520)], 12)
+    a.stroke([(486, 516), (502, 560), (536, 582), (566, 560), (576, 520)], 13)
+    d = path(pts, False)
+    a.body.append(f'<path d="{d}" fill="none" stroke="{GOLD}" stroke-width="5" stroke-dasharray="8 4"/>')
+    tag = blob([(522, 578, 1), (552, 576, 1), (556, 606), (540, 624, 1), (522, 608)])
+    a.glow(538, 598, 46, GOLD)
+    a.fill(tag, GOLD, [(blob([(510, 596), (560, 590), (560, 630), (510, 630)]), GOLD_S),
+                       (blob([(528, 583), (536, 582), (534, 596), (528, 598)]), GOLD_H)], edge=6)
 
 
-def foot(side):
-    p = Part(f"foot_{side}")
-    x, y, _ = LEG[side]["ankle"]
-    heel, toe = POINTS[f"heel_{side}"], POINTS[f"toe_{side}"]
-    floor = heel[1]
-    # A chunky red high-top: collar round the ankle, toe forward to the right.
-    shoe = (f"M{x - 26},{y - 6} L{x + 22},{y - 6} C{x + 30},{y + 6} {x + 42},{y + 12} {toe[0] - 8},{floor - 30} "
-            f"C{toe[0] + 2},{floor - 26} {toe[0] + 4},{floor - 14} {toe[0] - 2},{floor - 8} L{heel[0] + 2},{floor - 8} "
-            f"C{heel[0] - 2},{floor - 24} {x - 32},{y + 4} {x - 26},{y - 6} Z")
-    full = f"M0,0 H{DESIGN[0]} V{DESIGN[1]} H0 Z"
-    shades: list = [(f"M0,{floor - 22} H{DESIGN[0]} V{DESIGN[1]} H0 Z", SHOE_S),
-              (f"M{x - 16},{y} C{x + 4},{y + 6} {x + 24},{y + 12} {x + 42},{y + 18} C{x + 24},{y + 8} {x + 6},{y + 2} {x - 8},{y - 2} Z", SHOE_H, 0.8)]
-    if is_far(side):
-        shades.append((full, OUTLINE, FAR_DIM))
-    laces = [f"M{x - 10},{y + 2} L{x + 6},{y + 16}", f"M{x + 4},{y + 2} L{x - 10},{y + 16}",
-             f"M{x + 14},{y + 8} L{x + 26},{y + 20}", f"M{x + 24},{y + 8} L{x + 14},{y + 20}"]
-    p.shape(shoe, SHOE, shades)
-    for d in laces:
-        p.line(d, 3.0, SOLE)
-    sole = (f"M{heel[0] - 2},{floor - 16} L{toe[0] - 2},{floor - 16} C{toe[0] + 4},{floor - 10} {toe[0] + 2},{floor - 2} {toe[0] - 6},{floor} "
-            f"L{heel[0] + 4},{floor} C{heel[0] - 4},{floor - 2} {heel[0] - 5},{floor - 10} {heel[0] - 2},{floor - 16} Z")
-    sole_shades: list = [(f"M0,{floor - 6} H{DESIGN[0]} V{DESIGN[1]} H0 Z", SOLE_S)]
-    if is_far(side):
-        sole_shades.append((full, OUTLINE, FAR_DIM))
-    p.shape(sole, SOLE, sole_shades)
-    cap = f"M{toe[0] - 26},{floor - 30} C{toe[0] - 14},{floor - 28} {toe[0] - 4},{floor - 24} {toe[0]},{floor - 18} C{toe[0] - 8},{floor - 12} {toe[0] - 20},{floor - 12} {toe[0] - 28},{floor - 16} Z"
-    p.shape(cap, SOLE, sole_shades[1:], edge=4)
-    return p
+def sash(a):
+    wrap = blob([(388, 736, 1), (470, 756), (574, 738, 1), (588, 772), (584, 800, 1), (490, 820), (384, 802, 1), (380, 768)])
+    knot = blob([(396, 748), (436, 740), (462, 768), (452, 806), (414, 818), (386, 790)])
+    a.back(wrap, knot)
+    a.fill(wrap, GOLD, [(blob([(370, 780), (480, 796), (600, 772), (600, 830), (370, 830)]), GOLD_S),
+                        (blob([(490, 764), (560, 752), (566, 758), (500, 774)]), GOLD_H)])
+    a.stroke([(470, 772), (530, 778), (586, 766)], 5)
+    a.stroke([(466, 794), (520, 800), (572, 790)], 5)
+    a.fill(knot, GOLD, [(blob([(370, 780), (420, 780), (470, 790), (450, 830), (370, 830)]), GOLD_S),
+                        (blob([(410, 752), (434, 750), (446, 764), (424, 762)]), GOLD_H)])
+    a.stroke([(404, 768), (424, 782), (446, 784)], 5)
 
 
-def pelvis():
-    p = Part("pelvis")
-    hips = "M158,396 L272,396 C278,416 278,432 274,446 L162,446 C157,430 155,414 158,396 Z"
-    p.shape(hips, JEAN, [("M150,396 L180,396 C176,416 176,432 180,450 L150,450 Z", JEAN_D),
-                         ("M150,430 L280,430 L280,450 L150,450 Z", JEAN_S, 0.6)],
-            ["M216,404 L216,440"])
-    return p
+def hips(a):
+    """The seat of the jeans, over the tops of both legs; its ink is a part of its own."""
+    a.fill(HIPS, JEAN, [
+        (blob([(330, 720), (428, 740), (436, 800), (440, 900), (330, 900)]), JEAN_S),
+        (blob([(330, 720), (384, 750), (384, 800), (376, 900), (330, 900)]), JEAN_D, 0.8),
+        (blob([(500, 720), (640, 720), (640, 900), (496, 900), (506, 850)]), "#2d3a7c"),
+        (blob([(330, 730), (620, 730), (620, 806), (500, 834), (330, 822)]), JEAN_D, 0.85),
+    ], edge=0)
+    a.stroke([(512, 806), (508, 840), (494, 868)], 8)
 
 
-def torso():
-    p = Part("torso")
-    # Neck under the head.
-    p.shape("M188,226 L188,266 L234,266 L232,228 Z", SKIN, [("M180,226 L240,226 L240,252 C222,258 200,254 180,246 Z", SKIN_S)])
-    # Tank top.
-    p.shape("M178,256 L264,256 C270,300 268,350 264,396 L176,396 C173,346 173,300 178,256 Z", TANK,
-            [("M176,256 L200,256 C194,300 194,350 198,396 L176,396 Z", TANK_S),
-             ("M196,322 C212,334 236,334 254,322 L254,332 C236,344 212,344 196,332 Z", TANK_S, 0.8),
-             ("M240,270 C252,280 258,296 258,312 C252,298 246,284 236,276 Z", "#ffffff", 0.9)])
-    p.shape("M190,256 C200,282 232,284 246,256 Z", SKIN, [("M190,256 L246,256 L246,266 C228,270 206,270 190,264 Z", SKIN_S)], edge=4)
-    # Open leather vest.
-    p.shape("M138,272 C148,258 170,253 190,255 C186,292 190,332 198,396 L160,396 C151,372 145,345 141,318 C137,300 135,285 138,272 Z", VEST,
-            [("M134,250 L162,250 C156,300 160,350 168,400 L134,400 Z", VEST_S),
-             ("M134,380 L200,380 L200,400 L134,400 Z", VEST_D, 0.7),
-             ("M176,262 C182,300 184,340 190,380 L184,380 C178,340 174,300 170,264 Z", VEST_H, 0.7)],
-            ["M176,300 L188,302", "M180,330 L192,332"])
-    p.shape("M250,255 C268,255 284,261 291,276 C297,300 293,330 285,350 C281,370 274,384 268,396 L256,396 C262,350 262,300 250,255 Z", VEST,
-            [("M250,255 L262,255 C268,300 268,350 262,396 L250,396 Z", VEST_S),
-             ("M274,270 C284,282 288,300 286,320 C282,302 278,286 270,276 Z", VEST_H, 0.8)])
-    # Popped collar.
-    p.shape("M166,262 C162,240 176,230 196,236 L202,258 C190,256 176,258 166,262 Z", VEST, [("M160,248 L204,248 L204,262 L160,262 Z", VEST_D)])
-    p.shape("M236,258 L244,236 C258,232 270,242 268,264 C258,258 246,256 236,258 Z", VEST, [("M232,252 L272,252 L272,266 L232,266 Z", VEST_D)])
-    # Belt with a gold buckle.
-    p.shape("M157,384 L273,384 L272,402 L159,402 Z", BELT, [("M155,396 L276,396 L276,404 L155,404 Z", BELT_S)], ["M168,390 L172,390"])
-    p.shape("M210,382 L236,382 L236,404 L210,404 Z", GOLD,
-            [("M226,382 L238,382 L238,406 L226,406 Z", GOLD_S), ("M212,384 L218,384 L214,392 Z", "#fff3c0")], edge=4)
-    p.shape("M216,388 L230,388 L230,398 L216,398 Z", BELT, edge=3)
-    return p
+HIPS = blob([(392, 740, 1), (566, 740, 1), (590, 790), (594, 826), (560, 850), (512, 868), (470, 862), (420, 858), (374, 838), (372, 790)])
+FACE = blob([(452, 210), (560, 176), (660, 214), (684, 280), (678, 322), (686, 362), (676, 408), (650, 446),
+             (610, 470), (572, 468), (520, 440), (474, 398), (446, 330)])
+EAR = blob([(470, 316), (444, 300), (420, 318), (424, 360), (448, 392), (474, 384)])
+SKULL = blob([(676, 236), (640, 160), (540, 126), (440, 150), (390, 230), (396, 320), (436, 390), (476, 372),
+              (486, 300), (520, 250)])
+HAIR_SHAPE = blob([
+    (400, 300, 1), (356, 262), (332, 206, 1), (374, 216), (362, 160), (372, 112, 1), (412, 150), (424, 96), (462, 52, 1),
+    (478, 100), (520, 60), (584, 26, 1), (580, 76), (640, 52), (716, 60, 1), (696, 92), (742, 110), (770, 158, 1),
+    (724, 156), (724, 200), (694, 246, 1), (670, 220), (600, 236), (540, 262), (500, 306), (486, 352, 1), (456, 330),
+    (430, 352, 1)])
 
 
-def head():
-    p = Part("head")
-    face = ("M200,62 C245,60 282,86 286,130 C289,165 283,195 268,218 C257,233 246,241 232,243 "
-            "C210,245 175,239 155,223 C132,206 118,179 118,148 C118,100 150,64 200,62 Z")
-    p.shape(face, SKIN,
-            [("M110,90 C150,110 168,150 170,190 C172,215 190,236 214,248 L110,248 Z", SKIN_S),
-             ("M150,108 C190,118 240,118 290,104 L290,130 C240,132 190,132 150,124 Z", SKIN_S, 0.8),
-             ("M160,212 C190,232 230,236 268,212 L268,252 L160,252 Z", "#7a6a8a", 0.28),
-             ("M262,176 C272,180 276,192 272,204 C268,196 264,186 258,180 Z", SKIN_H, 0.9),
-             ("M232,136 C244,134 258,136 268,142 C258,140 244,140 234,142 Z", SKIN_H, 0.7),
-             ("M282,112 C294,150 290,192 272,224 L264,222 C280,190 284,150 276,114 Z", SKIN_H, 0.9)],
-            edge=7)
-    p.shape("M120,152 C108,150 104,166 110,178 C114,188 124,190 130,184 Z", SKIN,
-            [("M114,160 C112,170 116,180 124,182 L120,190 L104,190 L104,150 Z", SKIN_S)],
-            ["M118,162 C114,168 116,176 122,178"], edge=5)
-    hair = ("M118,178 C110,150 102,115 116,88 C126,62 148,40 178,32 L170,14 C196,16 214,20 228,28 L238,8 "
-            "C262,20 280,38 290,60 L310,58 C302,78 292,92 282,102 C264,94 242,94 224,102 C206,110 190,114 174,112 "
-            "C162,120 154,132 150,150 C148,162 142,172 134,178 Z")
-    p.defs.append(f'<linearGradient id="hair_gradient" x1="0" y1="0" x2="0.3" y2="1">'
-                  f'<stop offset="0" stop-color="{HAIR_T}"/><stop offset="1" stop-color="{HAIR_B}"/></linearGradient>')
-    p.shape(hair, "url(#hair_gradient)",
-            [("M100,120 C130,110 150,130 160,160 C150,170 140,180 130,186 L96,186 Z", HAIR_S, 0.8),
-             ("M170,100 C200,104 240,90 290,96 L290,110 L170,120 Z", HAIR_S, 0.7),
-             ("M150,52 C180,36 220,34 252,44 C222,44 186,50 160,64 Z", HAIR_H, 0.9),
-             ("M232,58 C254,62 274,72 286,84 C270,78 252,72 236,68 Z", HAIR_H, 0.8),
-             ("M126,90 C134,74 146,62 160,56 C150,68 140,80 134,96 Z", HAIR_H, 0.6)],
-            ["M180,40 C200,60 214,76 222,96", "M236,30 C250,50 262,66 270,92", "M150,70 C160,88 166,100 168,110"],
-            edge=7)
-    # Brows.
-    p.shape("M184,146 L234,150 L232,140 C216,134 198,132 188,136 Z", HAIR_B, edge=4)
-    p.shape("M248,149 L278,145 L276,137 C266,136 256,138 250,141 Z", HAIR_B, edge=4)
-    # Near eye.
-    p.shape("M190,156 L232,160 C230,174 220,182 209,181 C198,180 191,170 190,156 Z", "#ffffff",
-            [("M188,154 L234,154 L234,166 C220,164 204,164 188,166 Z", "#d9d4e6")], edge=4)
-    p.shape("M206,158 C214,156 222,158 224,166 C225,174 220,180 214,180 C207,180 204,172 206,158 Z", IRIS,
-            [("M200,154 L228,154 L228,166 L200,166 Z", IRIS_S, 0.8)], edge=2)
-    p.raw(f'<ellipse cx="215" cy="169" rx="4.5" ry="6" fill="{OUTLINE}"/>')
-    p.raw('<circle cx="211" cy="163" r="3" fill="#ffffff"/><circle cx="219" cy="174" r="1.5" fill="#ffffff"/>')
-    p.line("M186,155 L234,160", 6)
-    # Far eye.
-    p.shape("M248,159 L274,157 C274,170 268,178 261,178 C254,178 249,170 248,159 Z", "#ffffff",
-            [("M246,156 L276,156 L276,166 L246,166 Z", "#d9d4e6")], edge=4)
-    p.shape("M258,159 C264,158 270,160 270,167 C270,174 266,178 262,178 C257,178 256,170 258,159 Z", IRIS,
-            [("M254,156 L274,156 L274,166 L254,166 Z", IRIS_S, 0.8)], edge=2)
-    p.raw(f'<ellipse cx="264" cy="169" rx="3.5" ry="5.5" fill="{OUTLINE}"/>')
-    p.raw('<circle cx="261" cy="164" r="2.2" fill="#ffffff"/>')
-    p.line("M246,159 L276,156", 6)
-    # Nose, smirk.
-    p.shape("M256,170 C262,180 266,188 262,194 C258,196 252,196 248,192 Z", SKIN_S, edge=0)
-    p.line("M258,172 C264,182 266,190 260,194 C256,195 252,194 250,192")
-    p.line("M226,214 C238,216 250,214 262,206", 4)
-    p.line("M262,206 L266,202")
-    p.line("M236,222 C242,224 248,223 252,221", 2, SKIN_D)
-    # Band-aid on the near cheek.
-    p.raw('<g transform="rotate(-25 186 196)">')
-    p.shape("M170,190 L202,190 C206,190 206,202 202,202 L170,202 C166,202 166,190 170,190 Z", "#f2d3a8",
-            [("M166,197 L206,197 L206,204 L166,204 Z", "#d9b282")], edge=3)
-    p.shape("M181,190 L191,190 L191,202 L181,202 Z", "#e8c08e", edge=0)
-    p.raw("</g>")
-    return p
+def head(a):
+    """Neck, skull and the bare face; its expression and the hair are parts of their own."""
+    neck = Tube([(500, 512, 40, 42), (520, 450, 40, 42), (532, 410, 42, 44)]).outline()
+    a.back(neck)
+    a.fill(neck, SKIN_S, [(blob([(440, 380), (620, 380), (610, 470), (540, 492), (450, 476)]), SKIN_D)], edge=0)
+    a.back(SKULL, FACE, EAR)
+    a.fill(SKULL, HAIR_S, edge=0)
+    a.fill(FACE, a.gradient([(0, "#f8bd8b"), (1, SKIN)]), [
+        # The cheek and jaw turn away from the light.
+        (blob([(430, 200), (520, 240), (512, 320), (530, 384), (580, 430), (640, 452), (600, 500), (430, 460)]), SKIN_S),
+        (blob([(430, 300), (470, 340), (500, 410), (560, 456), (600, 480), (430, 480)]), SKIN_D, 0.85),
+        # The hair's shadow on the forehead.
+        (blob([(480, 200), (690, 200), (690, 256), (640, 252), (570, 268), (520, 300), (496, 350), (470, 340)]), SKIN_S),
+        (blob([(662, 344), (678, 360), (672, 392), (656, 404), (660, 376)]), SKIN_H),
+        (blob([(604, 446), (632, 440), (640, 446), (612, 458)]), SKIN_H, 0.8),
+    ], edge=0)
+    a.fill(EAR, SKIN, [(blob([(410, 300), (446, 330), (450, 370), (480, 390), (410, 410)]), SKIN_S)], edge=6)
+    a.stroke([(462, 330), (440, 324), (438, 348), (454, 364)], 6, SKIN_D)
+    a.body.append(f'<circle cx="438" cy="384" r="9" fill="{GOLD}" stroke="{INK}" stroke-width="5"/>')
+    # Nose.
+    a.stroke([(632, 344), (642, 372), (640, 386), (618, 388)], 7)
+    a.fill(blob([(618, 392), (636, 390), (632, 400), (616, 400)]), SKIN_D, edge=0)
+    # Band-aid on the cheek.
+    a.fill(blob([(506, 384, 1), (546, 366, 1), (554, 384, 1), (514, 402, 1)]), "#fbe3bd",
+           [(blob([(500, 398), (560, 374), (560, 410), (500, 420)]), "#d3ab84")], edge=5)
+    a.stroke([(524, 377), (532, 395)], 4, "#b98a63")
+    a.stroke([(537, 371), (545, 388)], 4, "#b98a63")
+
+
+def face(a, mood="calm"):
+    """The expression: eyes, brows and mouth. Moods: calm, strike, hurt, blink."""
+    if mood in ("calm", "strike"):
+        eye(a, 572, 340, 1.0)
+        eye(a, 656, 338, 0.72, far=True)
+    elif mood == "blink":
+        a.stroke([(534, 340), (558, 354), (590, 354), (612, 344)], 11)
+        a.stroke([(634, 344), (654, 354), (680, 342)], 10)
+    else:
+        a.stroke([(536, 326), (570, 342), (604, 346)], 11)
+        a.stroke([(538, 366), (570, 354), (604, 346)], 10)
+        a.stroke([(678, 324), (658, 338), (638, 344)], 10)
+        a.stroke([(678, 360), (660, 352), (638, 344)], 9)
+    lift = {"calm": 0, "strike": 7, "hurt": -10, "blink": 5}[mood]
+    near = [(522, 292, 1), (560, 280), (606, 300), (618, 324, 1), (590, 318), (556, 306), (526, 310)]
+    far = [(636, 322, 1), (652, 298), (686, 284, 1), (686, 302), (664, 312)]
+    a.fill(blob([(q[0], q[1] + lift, *q[2:]) for q in near]), HAIR_S, edge=4)
+    a.fill(blob([(q[0], q[1] + lift, *q[2:]) for q in far]), HAIR_S, edge=4)
+    a.body.append(f'<path d="M548,{270 + lift}L564,{318 + lift}" stroke="{SKIN}" stroke-width="7"/>')
+    if mood == "strike":
+        # A shout, teeth bared.
+        mouth = blob([(576, 412, 1), (612, 414), (656, 404, 1), (654, 436), (628, 456), (596, 450), (580, 432)])
+        a.fill(mouth, "#6d1428", [
+            (blob([(570, 400), (612, 412), (664, 398), (662, 418), (612, 427), (574, 424)]), WHITE),
+            (blob([(590, 462), (606, 440), (640, 438), (650, 462)]), "#e0606a")], edge=7)
+    elif mood == "hurt":
+        mouth = blob([(584, 430, 1), (606, 414), (636, 410), (652, 420, 1), (644, 440), (612, 446)])
+        a.fill(mouth, WHITE, [(blob([(570, 432), (616, 430), (660, 426), (650, 460), (570, 460)]), WHITE_S)], edge=7)
+        a.stroke([(600, 420), (606, 442)], 5)
+        a.stroke([(624, 414), (628, 440)], 5)
+    else:
+        # A cocky, one-sided grin.
+        mouth = blob([(576, 418, 1), (612, 424), (654, 410, 1), (646, 432), (616, 442), (592, 434)])
+        a.fill(mouth, WHITE, [(blob([(570, 432), (616, 434), (660, 424), (650, 450), (570, 450)]), WHITE_S)], edge=6)
+        a.stroke([(566, 408), (572, 420), (582, 424)], 7)
+        a.stroke([(604, 456), (618, 459), (630, 455)], 5, SKIN_D)
+
+
+def eye(a, x, y, squeeze, far=False):
+    def p(points):
+        return [(x + q[0] * squeeze, y + q[1], *q[2:]) for q in points]
+    white = blob(p([(-34, -8, 1), (-6, -20), (28, -8), (36, 10, 1), (20, 24), (-10, 24), (-30, 10)]))
+    a.fill(white, WHITE, [(blob(p([(-50, -30), (50, -30), (50, 0), (0, -8), (-50, 2)])), WHITE_S)], edge=0)
+    clip = f"c{a.k}"
+    ix = x + (10 if not far else 6) * squeeze
+    a.body.append(f'<g clip-path="url(#{clip})">'
+                  f'<ellipse cx="{ix}" cy="{y + 4}" rx="{17 * squeeze:.1f}" ry="21" fill="{GOLD_S}" stroke="{INK}" stroke-width="4"/>'
+                  f'<ellipse cx="{ix}" cy="{y + 12}" rx="{12 * squeeze:.1f}" ry="11" fill="{GOLD}"/>'
+                  f'<ellipse cx="{ix + 1}" cy="{y + 3}" rx="{7.5 * squeeze:.1f}" ry="10" fill="{INK}"/>'
+                  f'<circle cx="{ix + 6 * squeeze:.1f}" cy="{y - 5}" r="{5.5 * squeeze:.1f}" fill="#fff"/></g>')
+    a.fill(blob(p([(-42, -4, 1), (-24, -20), (0, -27), (28, -16), (40, 12, 1), (24, -4), (-2, -14), (-24, -8)])), INK, edge=0)
+    a.stroke(p([(-26, 16), (-6, 27), (20, 26)]), 5)
+
+
+def hair(a):
+    a.fill(HAIR_SHAPE, a.gradient([(0, HAIR_M), (0.55, HAIR), (1, HAIR_S)], 0.8, 0, 0.3, 1), [
+        (blob([(330, 200), (400, 240), (440, 210), (470, 260), (560, 220), (640, 210), (700, 230), (690, 260), (500, 370), (330, 340)]), HAIR_S),
+        (blob([(486, 170), (540, 118), (620, 92), (700, 84), (640, 112), (580, 140), (530, 176), (500, 214)]), HAIR_H),
+        (blob([(610, 164), (670, 134), (744, 136), (690, 156), (644, 182), (600, 196)]), HAIR_H),
+        (blob([(410, 210), (424, 160), (456, 108), (450, 150), (440, 196), (430, 236)]), HAIR_H, 0.7),
+    ])
+    for line in ([(480, 104), (468, 160), (474, 220)], [(580, 80), (520, 130), (494, 200), (490, 262)],
+                 [(692, 94), (610, 130), (556, 180), (530, 232)], [(724, 158), (660, 172), (612, 206)],
+                 [(376, 218), (410, 262), (430, 312)]):
+        a.stroke(line, 7)
+
+
+def open_hand(a, x, y, angle, scale=1.0):
+    """Spread fingers, for falls, flinches and balance."""
+    def p(points):
+        return place(points, x, y, angle, scale)
+    palm = blob(p([(-62, -32), (-20, -50), (22, -46), (36, -10), (26, 36), (-22, 46), (-62, 30)]))
+    fingers = []
+    for base, turn, length in (((8, -38), -0.42, 66), ((22, -16), -0.12, 74), ((22, 8), 0.16, 70), ((10, 28), 0.46, 58)):
+        fingers.append(blob(p(place([(0, -13), (length * 0.6, -14), (length, -8), (length + 6, 3), (length - 6, 13), (0, 14)], *base, turn))))
+    thumb = blob(p([(-34, -34), (-20, -62), (4, -86), (20, -84), (18, -66), (4, -40), (-8, -26)]))
+    a.back(palm, thumb, *fingers)
+    for f in (thumb, *fingers):
+        a.fill(f, SKIN, edge=5)
+    a.fill(palm, LEATHER, [(blob(p([(-80, 4), (0, 8), (50, 10), (40, 80), (-80, 70)])), LEATHER_S),
+                           (blob(p([(-48, -32), (-18, -42), (14, -40), (8, -34), (-16, -31), (-42, -22)])), LEATHER_H)])
+
+
+def sash_tail(a, length, near):
+    """A tail of the waist sash hanging straight down from (0, 0), its end cut to a V."""
+    shape = blob([(-20, -14, 1), (20, -14, 1), (30, length * 0.4), (42, length * 0.75), (46, length, 1), (4, length - 34, 1),
+                  (-36, length + 4, 1), (-34, length * 0.7), (-28, length * 0.35)])
+    a.back(shape)
+    if near:
+        a.fill(shape, GOLD, [
+            (blob([(-60, -20), (-2, -20), (0, length * 0.5), (-8, length), (-60, length + 20)]), GOLD_S),
+            (blob([(14, 10), (20, length * 0.4), (32, length * 0.8), (24, length * 0.6), (12, length * 0.3)]), GOLD_H)])
+        a.stroke([(2, 20), (4, length * 0.4), (6, length * 0.7)], 6)
+    else:
+        a.fill(shape, GOLD_S, [(blob([(-60, -20), (0, -20), (4, length * 0.5), (0, length), (-60, length + 20)]), "#9a4c16")])
+
+
+# The rig --------------------------------------------------------------------------------
+
+def group(*draws):
+    a = Art()
+    for draw in draws:
+        draw(a)
+    return a
+
+
+def hand(side, draw):
+    """A hand hanging from its wrist, its knuckles towards the floor."""
+    x, y = PIVOTS[f"hand_{side}"]
+    return group(lambda a: draw(a, x, y + FIST, math.pi / 2, 1.05 if side == "front" else 0.98))
+
+
+def ink(shape):
+    return group(lambda a: a.back(shape))
 
 
 PARTS = {
-    "pelvis": pelvis, "torso": torso, "head": head,
-    **{f"arm_{s}_upper": (lambda s=s: arm_upper(s)) for s in ARM},
-    **{f"arm_{s}_lower": (lambda s=s: arm_lower(s)) for s in ARM},
-    **{f"hand_{s}": (lambda s=s: hand(s)) for s in ARM},
-    **{f"leg_{s}_upper": (lambda s=s: leg_upper(s)) for s in LEG},
-    **{f"leg_{s}_lower": (lambda s=s: leg_lower(s)) for s in LEG},
-    **{f"foot_{s}": (lambda s=s: foot(s)) for s in LEG},
+    "pelvis_ink": ink(HIPS), "pelvis": group(hips), "torso": group(torso, sash, chain, jacket), "collar": group(collar),
+    "head": group(head), "hair_ink": ink(HAIR_SHAPE), "hair": group(hair),
+    "face": group(face), **{f"face_{mood}": group(lambda a, m=mood: face(a, m)) for mood in ("strike", "hurt", "blink")},
+    **{f"hand_{s}": hand(s, fist) for s in ("front", "back")},
+    **{f"hand_{s}_open": hand(s, open_hand) for s in ("front", "back")},
+    **{f"foot_{s}": group(lambda a, s=s: shoe(a, *PIVOTS[f"foot_{s}"], 0.0, 1.0, s == "back")) for s in ("front", "back")},
 }
+# Bent pictures: how to draw one hanging from (0, 0), and the joints or length it follows.
+LIMBS = {
+    "arm_front": (group(lambda a: arm(a, [(0, 0, 56, 56), (0, 76, 52, 53), (0, 173, 40, 42), (0, 232, 47, 45), (0, 321, 35, 35)])), "arm"),
+    "arm_back": (group(lambda a: arm(a, [(0, 0, 48, 48), (0, 76, 46, 45), (0, 173, 37, 38), (0, 232, 43, 41), (0, 321, 33, 33)], far=True)), "arm"),
+    "leg_front": (group(lambda a: leg(a, [(0, 0, 74, 72), (0, 98, 68, 70), (0, 195, 55, 55), (0, 278, 51, 56), (0, 340, 46, 46)], torn=True)), "leg"),
+    "leg_back": (group(lambda a: leg(a, [(0, 0, 66, 62), (0, 98, 60, 58), (0, 195, 50, 52), (0, 278, 46, 51), (0, 340, 43, 45)], far=True)), "leg"),
+}
+CLOTH = {
+    "sash_long": (group(lambda a: sash_tail(a, 320, True)), (420, 786), 320),
+    "sash_short": (group(lambda a: sash_tail(a, 236, False)), (432, 792), 236),
+}
+# A bent picture's area around its root: half its width, above the root, and past its end.
+HALF, ABOVE, BELOW = 100, 95, 60
 
 
 def art(point):
-    """A design-unit point in art pixels."""
-    return [round(point[0] * SCALE, 2), round(point[1] * SCALE, 2)]
+    return [round(v * SCALE, 2) for v in point]
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in PARTS.items():
-        (OUT / f"{name}.svg").write_text(draw().svg(), encoding="utf-8")
+    for old in OUT.glob("*.svg"):
+        old.unlink()
     rig = {
-        "character": "bruno",
-        "canvas": art(DESIGN),
-        "feet": art(FEET),
-        "draw_order": DRAW_ORDER,
-        "hierarchy": HIERARCHY,
-        "pivots": {k: art(v) for k, v in PIVOTS.items()},
-        "points": {k: art(v) for k, v in POINTS.items()},
+        "character": "bruno", "canvas": art(CANVAS), "feet": art(FEET), "draw_order": DRAW_ORDER,
+        "pivots": {k: art(v) for k, v in PIVOTS.items()}, "points": {k: art(v) for k, v in POINTS.items()},
+        "extras": {
+            "pelvis_ink": {"parent": "pelvis"}, "collar": {"parent": "torso"}, "face": {"parent": "head"},
+            "hair_ink": {"parent": "head", "pivot": art(HAIR_PIVOT), "spring": HAIR_SPRING},
+            "hair": {"parent": "head", "pivot": art(HAIR_PIVOT), "spring": HAIR_SPRING},
+        },
+        "variants": {"face": ["strike", "hurt", "blink"], "hand_front": ["open"], "hand_back": ["open"]},
+        "limbs": {}, "cloth": {},
     }
-    (OUT / "rig.json").write_text(json.dumps(rig, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {len(PARTS)} parts to {OUT}")
+    for name, picture in PARTS.items():
+        (OUT / f"{name}.svg").write_text(picture.svg(0, 0, *CANVAS, SCALE), encoding="utf-8", newline="\n")
+    for name, (picture, kind) in LIMBS.items():
+        side = name.split("_")[1]
+        length = UPPER_ARM + FOREARM if kind == "arm" else THIGH + SHIN
+        (OUT / f"{name}.svg").write_text(picture.svg(-HALF, -ABOVE, HALF * 2, ABOVE + length + BELOW, SCALE), encoding="utf-8", newline="\n")
+        joints = [f"{name}_upper", f"{name}_lower", f"{'hand' if kind == 'arm' else 'foot'}_{side}"]
+        rig["limbs"][name] = {"joints": joints, "root": art((HALF, ABOVE))}
+    for name, (picture, pivot, length) in CLOTH.items():
+        (OUT / f"{name}.svg").write_text(picture.svg(-HALF, -ABOVE, HALF * 2, ABOVE + length + BELOW, SCALE), encoding="utf-8", newline="\n")
+        rig["cloth"][name] = {"parent": "pelvis", "pivot": art(pivot), "root": art((HALF, ABOVE)), "length": art((length,))[0]}
+    (OUT / "rig.json").write_text(json.dumps(rig, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"wrote {len(PARTS) + len(LIMBS) + len(CLOTH)} pictures to {OUT}")
 
 
 if __name__ == "__main__":

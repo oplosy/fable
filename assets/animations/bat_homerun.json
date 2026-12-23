@@ -7,7 +7,7 @@
       "t": 0.0,
       "root": [
         0,
-        0.17
+        0.1
       ],
       "angles": {
         "pelvis": -10,
@@ -23,7 +23,7 @@
         "coat_tail": -12,
         "coat_back": -10,
         "foot_back": 12.0,
-        "foot_front": 10.5
+        "foot_front": 10.0
       }
     },
     {
@@ -95,7 +95,8 @@
         "scabbard": 14,
         "coat_tail": 20,
         "coat_back": 15,
-        "foot_front": -3.0
+        "foot_front": -3.0,
+        "foot_back": -9.5
       }
     },
     {

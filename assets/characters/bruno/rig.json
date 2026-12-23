@@ -1,137 +1,245 @@
 {
   "character": "bruno",
   "canvas": [
-    126.0,
-    168.0
+    230.0,
+    299.0
   ],
   "feet": [
-    63.6,
-    163.8
+    112.7,
+    289.11
   ],
   "draw_order": [
-    "arm_back_upper",
-    "arm_back_lower",
+    "sash_short",
+    "sash_long",
+    "arm_back",
     "hand_back",
-    "leg_back_upper",
-    "leg_back_lower",
+    "pelvis_ink",
     "foot_back",
-    "pelvis",
-    "leg_front_upper",
-    "leg_front_lower",
+    "leg_back",
     "foot_front",
+    "leg_front",
+    "pelvis",
     "torso",
+    "hair_ink",
     "head",
-    "arm_front_upper",
-    "arm_front_lower",
+    "face",
+    "hair",
+    "collar",
+    "arm_front",
     "hand_front"
   ],
-  "hierarchy": {
-    "pelvis": "",
-    "torso": "pelvis",
-    "head": "torso",
-    "arm_front_upper": "torso",
-    "arm_front_lower": "arm_front_upper",
-    "hand_front": "arm_front_lower",
-    "arm_back_upper": "torso",
-    "arm_back_lower": "arm_back_upper",
-    "hand_back": "arm_back_lower",
-    "leg_front_upper": "pelvis",
-    "leg_front_lower": "leg_front_upper",
-    "foot_front": "leg_front_lower",
-    "leg_back_upper": "pelvis",
-    "leg_back_lower": "leg_back_upper",
-    "foot_back": "leg_back_lower"
-  },
   "pivots": {
     "pelvis": [
-      64.5,
-      120.6
+      111.78,
+      181.7
     ],
     "torso": [
-      64.5,
-      117.6
+      111.32,
+      177.56
     ],
     "head": [
-      63.0,
-      75.0
+      119.14,
+      107.64
     ],
     "arm_front_upper": [
-      42.6,
-      86.4
-    ],
-    "arm_back_upper": [
-      85.2,
-      86.4
+      80.96,
+      123.28
     ],
     "arm_front_lower": [
-      41.4,
-      103.8
-    ],
-    "arm_back_lower": [
-      87.0,
-      103.8
+      80.96,
+      163.07
     ],
     "hand_front": [
-      42.9,
-      117.0
-    ],
-    "hand_back": [
-      86.7,
-      117.0
+      80.96,
+      197.11
     ],
     "leg_front_upper": [
-      56.4,
-      125.4
-    ],
-    "leg_back_upper": [
-      73.2,
-      125.4
+      99.82,
+      185.38
     ],
     "leg_front_lower": [
-      57.0,
-      139.8
-    ],
-    "leg_back_lower": [
-      73.8,
-      139.2
+      99.82,
+      230.23
     ],
     "foot_front": [
-      57.0,
-      150.0
+      99.82,
+      271.17
+    ],
+    "arm_back_upper": [
+      143.06,
+      120.06
+    ],
+    "arm_back_lower": [
+      143.06,
+      159.85
+    ],
+    "hand_back": [
+      143.06,
+      193.89
+    ],
+    "leg_back_upper": [
+      123.28,
+      184.46
+    ],
+    "leg_back_lower": [
+      123.28,
+      229.31
     ],
     "foot_back": [
-      73.8,
-      148.8
+      123.28,
+      270.25
     ]
   },
   "points": {
-    "hand_front": [
-      42.3,
-      123.0
-    ],
-    "hand_back": [
-      87.3,
-      122.4
-    ],
     "head_top": [
-      61.5,
-      3.6
+      119.6,
+      9.2
+    ],
+    "hand_front": [
+      80.96,
+      210.45
     ],
     "heel_front": [
-      45.6,
-      163.8
+      84.64,
+      289.11
     ],
     "toe_front": [
-      75.6,
-      163.2
+      134.78,
+      289.11
+    ],
+    "hand_back": [
+      143.06,
+      207.23
     ],
     "heel_back": [
-      66.6,
-      162.0
+      108.1,
+      288.19
     ],
     "toe_back": [
-      91.8,
-      161.4
+      158.24,
+      288.19
     ]
+  },
+  "extras": {
+    "pelvis_ink": {
+      "parent": "pelvis"
+    },
+    "collar": {
+      "parent": "torso"
+    },
+    "face": {
+      "parent": "head"
+    },
+    "hair_ink": {
+      "parent": "head",
+      "pivot": [
+        128.8,
+        57.5
+      ],
+      "spring": {
+        "stiffness": 260,
+        "damping": 13,
+        "sway": 0.0011,
+        "limit": 0.16
+      }
+    },
+    "hair": {
+      "parent": "head",
+      "pivot": [
+        128.8,
+        57.5
+      ],
+      "spring": {
+        "stiffness": 260,
+        "damping": 13,
+        "sway": 0.0011,
+        "limit": 0.16
+      }
+    }
+  },
+  "variants": {
+    "face": [
+      "strike",
+      "hurt",
+      "blink"
+    ],
+    "hand_front": [
+      "open"
+    ],
+    "hand_back": [
+      "open"
+    ]
+  },
+  "limbs": {
+    "arm_front": {
+      "joints": [
+        "arm_front_upper",
+        "arm_front_lower",
+        "hand_front"
+      ],
+      "root": [
+        23.0,
+        21.85
+      ]
+    },
+    "arm_back": {
+      "joints": [
+        "arm_back_upper",
+        "arm_back_lower",
+        "hand_back"
+      ],
+      "root": [
+        23.0,
+        21.85
+      ]
+    },
+    "leg_front": {
+      "joints": [
+        "leg_front_upper",
+        "leg_front_lower",
+        "foot_front"
+      ],
+      "root": [
+        23.0,
+        21.85
+      ]
+    },
+    "leg_back": {
+      "joints": [
+        "leg_back_upper",
+        "leg_back_lower",
+        "foot_back"
+      ],
+      "root": [
+        23.0,
+        21.85
+      ]
+    }
+  },
+  "cloth": {
+    "sash_long": {
+      "parent": "pelvis",
+      "pivot": [
+        96.6,
+        180.78
+      ],
+      "root": [
+        23.0,
+        21.85
+      ],
+      "length": 73.6
+    },
+    "sash_short": {
+      "parent": "pelvis",
+      "pivot": [
+        99.36,
+        182.16
+      ],
+      "root": [
+        23.0,
+        21.85
+      ],
+      "length": 54.28
+    }
   }
 }

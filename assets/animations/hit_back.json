@@ -7,7 +7,7 @@
       "t": 0.0,
       "root": [
         2,
-        0.91
+        0.29
       ],
       "angles": {
         "pelvis": 8,
@@ -24,17 +24,20 @@
         "foot_front": 4.0,
         "leg_back_upper": -10,
         "leg_back_lower": 10,
-        "foot_back": -3.5,
+        "foot_back": -8.0,
         "scabbard": 15,
         "coat_tail": 25,
         "coat_back": 20
+      },
+      "show": {
+        "face": "hurt"
       }
     },
     {
       "t": 0.1,
       "root": [
         1,
-        0.63
+        0.46
       ],
       "angles": {
         "pelvis": 4,
@@ -48,10 +51,10 @@
         "hand_back": 0,
         "leg_front_upper": 8,
         "leg_front_lower": -12,
-        "foot_front": 2.0,
+        "foot_front": 1.5,
         "leg_back_upper": -5,
         "leg_back_lower": 5,
-        "foot_back": -0.5,
+        "foot_back": -4.0,
         "scabbard": 8,
         "coat_tail": 10,
         "coat_back": 8

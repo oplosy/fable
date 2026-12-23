@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0nfomvmwa0ph"
-path="res://.godot/imported/arm_back_upper.svg-ae86daf6b0fee3215bc292798e5f28ce.ctex"
+uid="uid://tnavxjjhbap7"
+path="res://.godot/imported/leg_back.svg-06acc9e3c98ac430826dbdedbdc39e01.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/bruno/arm_back_upper.svg"
-dest_files=["res://.godot/imported/arm_back_upper.svg-ae86daf6b0fee3215bc292798e5f28ce.ctex"]
+source_file="res://assets/characters/bruno/leg_back.svg"
+dest_files=["res://.godot/imported/leg_back.svg-06acc9e3c98ac430826dbdedbdc39e01.ctex"]
 
 [params]
 
